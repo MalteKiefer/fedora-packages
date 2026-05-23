@@ -7,7 +7,7 @@
 %global         __requires_exclude_from ^/usr/lib/proton-authenticator/.*$
 
 Name:           proton-authenticator
-Version:        1.1.4
+Version:        1.1.5
 Release:        4%{?dist}
 Summary:        Proton Authenticator — 2FA app with secure sync and backup
 License:        GPL-3.0-or-later
