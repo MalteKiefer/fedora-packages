@@ -1,8 +1,8 @@
 # Flutter SDK RPM Spec for Fedora (COPR)
 # Flutter ships a pre-built SDK bundle including Dart – we repackage it.
 
-%global         flutter_version 3.41.7
-%global         dart_version    3.11.5
+%global         flutter_version 3.44.0
+%global         dart_version    3.12.0
 %global         install_dir     %{_libdir}/flutter
 
 Name:           flutter
