@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       specs:
-        description: 'Space-separated spec files to build (empty = all changed).'
+        description: 'Space-separated spec files to build (empty = changed in the last push or commit).'
         required: false
         default: ''
       rebuild_all:
@@ -22,6 +22,8 @@ on:
 concurrency:
   group: copr-build-${{ github.ref }}
   cancel-in-progress: false
+  # Keep every pending run: each one only builds the specs of its own push.
+  queue: max
 
 jobs:
   build:
@@ -43,7 +45,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Configure copr-cli
         env:
@@ -74,7 +76,13 @@ jobs:
             # Keep only tokens ending in .spec to avoid running arbitrary strings.
             SPECS=$(printf '%s\n' ${MANUAL_SPECS} | awk '/\.spec$/ && $0 !~ "/" {print}')
           else
-            CHANGED=$(git diff --name-only "${BEFORE_SHA}" "${AFTER_SHA}" 2>/dev/null || true)
+            # workflow_dispatch has no "before": compare with the parent commit.
+            BEFORE_SHA="${BEFORE_SHA:-${AFTER_SHA}^}"
+            if ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+              echo "::error::Base commit ${BEFORE_SHA} not found (force push?). Run the workflow with rebuild_all=true."
+              exit 1
+            fi
+            CHANGED=$(git diff --name-only "${BEFORE_SHA}" "${AFTER_SHA}")
 
             # 1. Directly changed spec files.
             SPEC_TOUCHED=$(printf '%s\n' "${CHANGED}" | grep -E '^[^/]+\.spec$' || true)
@@ -98,7 +106,7 @@ jobs:
             #    block in the Makefile actually changed.
             MAKEFILE_SPECS=""
             if printf '%s\n' "${CHANGED}" | grep -qx '\.copr/Makefile'; then
-              DIFF=$(git diff --unified=0 "${BEFORE_SHA}" "${AFTER_SHA}" -- .copr/Makefile || true)
+              DIFF=$(git diff --unified=0 "${BEFORE_SHA}" "${AFTER_SHA}" -- .copr/Makefile)
               for sp in *.spec; do
                 [ -f "${sp}" ] || continue
                 if printf '%s\n' "${DIFF}" | grep -qF "${sp}"; then
