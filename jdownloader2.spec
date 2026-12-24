@@ -4,6 +4,8 @@
 # first run — fetches JDownloader.jar into /opt/JDownloader.
 
 %global         debug_package %{nil}
+# Pinned AUR commit, review the diff before bumping
+%global         aur_commit e6a31b5d1a0a8601c2349ca69aa1efc4d533a7a5
 %define         __strip /bin/true
 %global         __provides_exclude_from ^/opt/JDownloader(Scripts)?/.*$
 %global         __requires_exclude_from ^/opt/JDownloader(Scripts)?/.*$
@@ -13,13 +15,13 @@
 
 Name:           jdownloader2
 Version:        2.0
-Release:        23%{?dist}
+Release:        24%{?dist}
 Summary:        Java-based download manager for one-click hosting sites
 License:        GPL-3.0-or-later AND LicenseRef-JDownloader-Proprietary
 URL:            https://jdownloader.org/
 
 # AUR snapshot — contains wrapper scripts, icons, desktop/mime, service
-Source0:        https://aur.archlinux.org/cgit/aur.git/snapshot/jdownloader2.tar.gz
+Source0:        https://aur.archlinux.org/cgit/aur.git/snapshot/aur-%{aur_commit}.tar.gz
 
 BuildArch:      noarch
 
@@ -35,6 +37,8 @@ Requires:       libarchive
 Requires:       libXi
 Requires:       libXtst
 Requires:       dejavu-sans-fonts
+Requires:       curl
+Requires:       psmisc
 Requires(pre):  shadow-utils
 
 Suggests:       phantomjs
@@ -47,7 +51,7 @@ headless variant. JDownloader itself runs its own auto-updater on first
 launch, fetching JDownloader.jar into /opt/JDownloader.
 
 %prep
-%setup -q -n jdownloader2
+%setup -q -n aur-%{aur_commit}
 
 %build
 # Nothing to compile — ships scripts only.
@@ -94,8 +98,11 @@ ln -sf /opt/JDownloaderScripts/JDownloaderHeadlessCtl        %{buildroot}%{_bind
 ln -sf /opt/JDownloaderScripts/JDownloaderHeadlessCleanLogin %{buildroot}%{_bindir}/JDownloaderHeadlessCleanLogin
 
 %pre
-# Group used for shared /opt/JDownloader access (setgid dir)
+# Group for shared /opt/JDownloader access (setgid dir), user for the service
 getent group jdownloader >/dev/null || groupadd -r jdownloader
+getent passwd jdownloader >/dev/null || \
+    useradd -r -g jdownloader -d /opt/JDownloader -s /sbin/nologin \
+    -c "JDownloader service" jdownloader
 exit 0
 
 %post
@@ -141,5 +148,10 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 %{_unitdir}/jdownloader.service
 
 %changelog
+* Thu Dec 24 2026 Malte Kiefer - 2.0-24
+- Create the jdownloader user required by the service and wrappers
+- Require curl and psmisc
+- Pin the AUR snapshot to a fixed commit
+
 * Sat Apr 18 2026 Malte Kiefer <malte.kiefer@aleph-alpha.com> - 2.0-22
 - Initial Fedora COPR packaging, ported from AUR jdownloader2 PKGBUILD

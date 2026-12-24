@@ -1,13 +1,13 @@
 # Epson Inkjet Printer Driver (ESC/P-R) for Fedora (COPR)
 
 Name:           epson-inkjet-printer-escpr
-Version:        1.8.8
+Version:        1.8.10
 Release:        1%{?dist}
 Summary:        Epson Inkjet Printer Driver (ESC/P-R) for Linux
 License:        GPL-2.0-or-later
 URL:            http://support.epson.net/linux/Printer/LSB_distribution_pages/en/escpr.php
 
-Source0:        https://download-center.epson.com/f/module/e934c1f6-0fc1-43e5-8d3e-0de8f3a3d357/%{name}-%{version}-1.src.rpm
+Source0:        https://download-center.epson.com/f/module/d3003be6-1230-4495-a683-b627604d565c/%{name}-%{version}-1.src.rpm
 
 ExclusiveArch:  x86_64 aarch64
 
@@ -41,7 +41,7 @@ cd %{name}-%{version}
 CFLAGS="%{optflags} -Wno-implicit-function-declaration"
 
 %configure \
-    --with-cupsfilterdir=%{_libdir}/cups/filter \
+    --with-cupsfilterdir=%{_prefix}/lib/cups/filter \
     --with-cupsppddir=%{_datadir}/ppd
 
 %make_build
@@ -52,9 +52,16 @@ cd %{name}-%{version}
 
 %files
 %license %{name}-%{version}/COPYING
-%{_libdir}/cups/filter/epson-escpr
-%{_libdir}/cups/filter/epson-escpr-wrapper
+%{_prefix}/lib/cups/filter/epson-escpr
+%{_prefix}/lib/cups/filter/epson-escpr-wrapper
 %{_datadir}/ppd/%{name}/
 %{_libdir}/libescpr.so.*
 %exclude %{_libdir}/libescpr.a
 %exclude %{_libdir}/libescpr.so
+
+%changelog
+* Thu Dec 24 2026 Malte Kiefer - 1.8.10-1
+- Update to 1.8.10
+
+* Thu Dec 24 2026 Malte Kiefer - 1.8.8-2
+- Install the CUPS filters into /usr/lib/cups/filter where cupsd looks for them

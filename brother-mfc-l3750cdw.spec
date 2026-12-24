@@ -8,7 +8,7 @@
 
 Name:           brother-mfc-l3750cdw
 Version:        1.0.2
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        LPR and CUPS drivers for the Brother MFC-L3750CDW
 License:        GPL-2.0-or-later AND Brother-EULA
 URL:            https://support.brother.com/g/s/id/linux/en/index.html
@@ -25,6 +25,12 @@ BuildRequires:  perl-interpreter
 Requires:       cups
 Requires:       glibc(x86-32)
 Requires:       perl-interpreter
+# Perl modules the filter scripts load
+Requires:       perl(Cwd)
+Requires:       perl(File::Copy)
+Requires:       file
+Requires:       ghostscript
+Requires:       which
 
 %description
 Linux LPR and CUPS filter/PPD for the Brother MFC-L3750CDW color laser
@@ -32,7 +38,7 @@ multifunction printer. This package repackages the upstream i386 .deb
 from Brother. The 32-bit print filter requires glibc(x86-32) at runtime.
 
 The package installs the PPD to /usr/share/cups/model/Brother and a
-CUPS filter symlink to /usr/lib64/cups/filter. It does not auto-add a
+CUPS filter symlink to /usr/lib/cups/filter. It does not auto-add a
 printer queue — run `lpadmin` or use the CUPS web UI after install.
 
 %prep
@@ -59,9 +65,9 @@ install -m 0644 \
     %{buildroot}%{_datadir}/cups/model/Brother/brother_mfcl3750cdw_printer_en.ppd
 
 # CUPS filter symlink — points at the shipped lpd wrapper under /opt
-install -d %{buildroot}%{_libdir}/cups/filter
+install -d %{buildroot}%{_prefix}/lib/cups/filter
 ln -sf /opt/brother/Printers/mfcl3750cdw/cupswrapper/brother_lpdwrapper_mfcl3750cdw \
-    %{buildroot}%{_libdir}/cups/filter/brother_lpdwrapper_mfcl3750cdw
+    %{buildroot}%{_prefix}/lib/cups/filter/brother_lpdwrapper_mfcl3750cdw
 
 # Normalize perms
 find %{buildroot}/opt/brother -type d -exec chmod 0755 {} +
@@ -84,9 +90,13 @@ fi
 %files
 %{_bindir}/brprintconf_mfcl3750cdw
 %{_datadir}/cups/model/Brother/brother_mfcl3750cdw_printer_en.ppd
-%{_libdir}/cups/filter/brother_lpdwrapper_mfcl3750cdw
+%{_prefix}/lib/cups/filter/brother_lpdwrapper_mfcl3750cdw
 /opt/brother/Printers/mfcl3750cdw/
 
 %changelog
+* Thu Dec 24 2026 Malte Kiefer - 1.0.2-2
+- Install the CUPS filter into /usr/lib/cups/filter where cupsd looks for it
+- Require ghostscript, which, file and the Perl modules of the filter
+
 * Tue Apr 21 2026 Malte Kiefer <malte.kiefer@aleph-alpha.com> - 1.0.2-1
 - Initial Fedora COPR packaging, repack of upstream Brother i386 .deb

@@ -1,21 +1,21 @@
 # Flutter SDK RPM Spec for Fedora (COPR)
 # Flutter ships a pre-built SDK bundle including Dart – we repackage it.
 
-%global         flutter_version 3.44.0
-%global         dart_version    3.12.0
+%global         flutter_version 3.50.4
+%global         dart_version    3.14.4
 %global         install_dir     %{_libdir}/flutter
 
 Name:           flutter
 Version:        %{flutter_version}
-Release:        5%{?dist}
+Release:        1%{?dist}
 Summary:        Google's UI toolkit for building natively compiled applications
 License:        BSD-3-Clause
 URL:            https://flutter.dev
 
 Source0:        https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_%{flutter_version}-stable.tar.xz
 
-# Flutter is only available for x86_64 and aarch64
-ExclusiveArch:  x86_64 aarch64
+# Upstream publishes the Linux SDK archive for x86_64 only
+ExclusiveArch:  x86_64
 
 # Runtime dependencies for Flutter desktop / toolchain
 Requires:       bash
@@ -24,6 +24,12 @@ Requires:       git
 Requires:       unzip
 Requires:       which
 Requires:       xz
+# Shared group that may write into the SDK
+Requires(pre):  shadow-utils
+Requires(post): acl
+Requires(post): findutils
+Requires(post): git
+Requires(postun): git
 # GTK / desktop embedding (flutter linux-desktop)
 Requires:       gtk3-devel
 Requires:       clang
@@ -53,6 +59,10 @@ compiled applications for mobile, web, and desktop from a single codebase.
 This package installs the Flutter SDK (including Dart %{dart_version}) to
 %{install_dir} and places wrapper scripts in /usr/bin.
 
+Flutter writes into its SDK while it runs, so only members of the group
+"flutter" (and root) can use it. Add yourself and log in again:
+    sudo usermod -aG flutter $USER
+
 %prep
 %setup -q -n flutter
 
@@ -74,15 +84,11 @@ rm -rf %{buildroot}%{install_dir}/.github \
        %{buildroot}%{install_dir}/.ci \
        %{buildroot}%{install_dir}/.pub-cache
 
-# Flutter writes engine.stamp + downloads artifacts into bin/cache on every
-# invocation, and runs `git fetch --tags` against $FLUTTER_ROOT/.git to
-# resolve versions. Add world-writable bit (preserve exec on binaries like
-# dart) and a sticky bit on dirs so users can't clobber each other's files.
-chmod -R a+w %{buildroot}%{install_dir}/bin/cache \
-             %{buildroot}%{install_dir}/.git
-find %{buildroot}%{install_dir}/bin/cache \
-     %{buildroot}%{install_dir}/.git \
-     -type d -exec chmod +t {} +
+# Flutter writes all over its SDK (bin/cache, .git, .dart_tool, lock files), so
+# the whole tree is writable for the group "flutter" and nobody else.
+# setgid keeps the group on new entries, ownership is set in %%post.
+chmod -R g+w,o-w %{buildroot}%{install_dir}
+find %{buildroot}%{install_dir} -type d -exec chmod g+s {} +
 
 # Create wrapper scripts
 install -d %{buildroot}%{_bindir}
@@ -90,10 +96,6 @@ install -d %{buildroot}%{_bindir}
 cat > %{buildroot}%{_bindir}/flutter << 'WRAPPER'
 #!/usr/bin/env bash
 export FLUTTER_ROOT="%{install_dir}"
-# Trust the system-wide SDK checkout regardless of invoking user.
-export GIT_CONFIG_COUNT=1
-export GIT_CONFIG_KEY_0=safe.directory
-export GIT_CONFIG_VALUE_0="${FLUTTER_ROOT}"
 exec "${FLUTTER_ROOT}/bin/flutter" "$@"
 WRAPPER
 chmod 0755 %{buildroot}%{_bindir}/flutter
@@ -101,9 +103,6 @@ chmod 0755 %{buildroot}%{_bindir}/flutter
 cat > %{buildroot}%{_bindir}/dart << 'WRAPPER'
 #!/usr/bin/env bash
 export FLUTTER_ROOT="%{install_dir}"
-export GIT_CONFIG_COUNT=1
-export GIT_CONFIG_KEY_0=safe.directory
-export GIT_CONFIG_VALUE_0="${FLUTTER_ROOT}"
 exec "${FLUTTER_ROOT}/bin/dart" "$@"
 WRAPPER
 chmod 0755 %{buildroot}%{_bindir}/dart
@@ -117,6 +116,26 @@ export PUB_CACHE="${HOME}/.pub-cache"
 PROFILE
 chmod 0644 %{buildroot}%{_sysconfdir}/profile.d/flutter.sh
 
+%pre
+getent group flutter >/dev/null || groupadd -r flutter
+exit 0
+
+%post
+# Also resets files left over from the former world-writable layout
+chown -R root:flutter %{install_dir}
+chmod -R g+w,o-w %{install_dir}
+# Default ACL: files created by one member stay writable for the others
+find %{install_dir} -type d \
+    -exec chmod g+s {} + -exec setfacl -d -m u::rwx,g::rwx,o::rx {} +
+# The checkout is owned by root: let git accept it for every caller
+git config --system --get-all safe.directory 2>/dev/null | grep -qxF %{install_dir} || \
+    git config --system --add safe.directory %{install_dir}
+
+%postun
+if [ $1 -eq 0 ]; then
+    git config --system --unset-all safe.directory '^%{install_dir}$' 2>/dev/null || :
+fi
+
 %files
 %license LICENSE
 %doc README.md CONTRIBUTING.md
@@ -124,3 +143,11 @@ chmod 0644 %{buildroot}%{_sysconfdir}/profile.d/flutter.sh
 %{_bindir}/flutter
 %{_bindir}/dart
 %{_sysconfdir}/profile.d/flutter.sh
+
+%changelog
+* Thu Dec 24 2026 Malte Kiefer - 3.50.4-1
+- Update to Flutter 3.50.4 (Dart 3.14.4)
+- Make the SDK writable for the group flutter instead of everyone
+- Fix flutter and dart aborting for non-root users when replacing engine.stamp
+- Register safe.directory system-wide instead of in the wrappers
+- Build for x86_64 only, upstream ships no aarch64 SDK archive

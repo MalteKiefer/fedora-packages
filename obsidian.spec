@@ -7,7 +7,7 @@
 %global         __requires_exclude_from ^/opt/Obsidian/.*$
 
 Name:           obsidian
-Version:        1.12.7
+Version:        1.16.2
 Release:        1%{?dist}
 Summary:        Knowledge base on top of a local folder of Markdown files
 License:        LicenseRef-Obsidian-EULA
@@ -33,6 +33,7 @@ Requires:       xdg-utils
 Requires:       at-spi2-core
 Requires:       util-linux
 Requires:       libsecret
+Requires:       libuuid
 Requires:       hicolor-icon-theme
 
 Recommends:     libappindicator-gtk3
@@ -58,8 +59,9 @@ else
     exit 1
 fi
 
-# Desktop file ships absolute path into /opt/Obsidian — rewrite to PATH binary
-sed -i 's|/opt/Obsidian/obsidian|obsidian|' usr/share/applications/obsidian.desktop
+# Desktop file ships a path into /opt/Obsidian: point it at the packaged symlink.
+# Keep it absolute, the CLI registration creates ~/.local/bin/obsidian.
+sed -i 's|/opt/Obsidian/obsidian|%{_bindir}/obsidian|' usr/share/applications/md.obsidian.Obsidian.desktop
 
 %build
 # Prebuilt — nothing to compile.
@@ -74,6 +76,8 @@ find %{buildroot}/opt/Obsidian -type f -exec chmod 0644 {} +
 chmod 0755 %{buildroot}/opt/Obsidian/obsidian
 [ -f %{buildroot}/opt/Obsidian/chrome_crashpad_handler ] && \
     chmod 0755 %{buildroot}/opt/Obsidian/chrome_crashpad_handler || :
+[ -f %{buildroot}/opt/Obsidian/obsidian-cli ] && \
+    chmod 0755 %{buildroot}/opt/Obsidian/obsidian-cli || :
 
 # SUID on chrome-sandbox so Chromium sandbox works without --no-sandbox
 [ -f %{buildroot}/opt/Obsidian/chrome-sandbox ] && \
@@ -84,9 +88,11 @@ install -d %{buildroot}%{_bindir}
 ln -sf /opt/Obsidian/obsidian %{buildroot}%{_bindir}/obsidian
 
 # Desktop entry (patched copy)
-install -Dm0644 usr/share/applications/obsidian.desktop \
-    %{buildroot}%{_datadir}/applications/obsidian.desktop
-desktop-file-validate %{buildroot}%{_datadir}/applications/obsidian.desktop
+install -Dm0644 usr/share/applications/md.obsidian.Obsidian.desktop \
+    %{buildroot}%{_datadir}/applications/md.obsidian.Obsidian.desktop
+desktop-file-validate %{buildroot}%{_datadir}/applications/md.obsidian.Obsidian.desktop
+install -Dm0644 usr/share/mime/packages/obsidian.xml \
+    %{buildroot}%{_datadir}/mime/packages/obsidian.xml
 
 # Icons from the .deb's /usr/share/icons tree
 install -d %{buildroot}%{_datadir}/icons
@@ -119,9 +125,17 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %dir /opt/Obsidian
 /opt/Obsidian
 %{_bindir}/obsidian
-%{_datadir}/applications/obsidian.desktop
+%{_datadir}/applications/md.obsidian.Obsidian.desktop
+%{_datadir}/mime/packages/obsidian.xml
 %{_datadir}/icons/hicolor/*/apps/obsidian.png
 
 %changelog
+* Thu Dec 24 2026 Malte Kiefer - 1.16.2-1
+- Update to 1.16.2, desktop file renamed upstream, ship the MIME type
+
+* Thu Dec 24 2026 Malte Kiefer - 1.12.7-2
+- Keep obsidian-cli executable
+- Use an absolute Exec path in the desktop entry
+
 * Sun Apr 19 2026 Malte Kiefer <malte.kiefer@aleph-alpha.com> - 1.12.7-1
 - Initial Fedora COPR packaging, repack of upstream amd64 .deb
