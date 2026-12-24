@@ -1,0 +1,6 @@
+graphify-out/
+HANDOVER.md
+*.rpm
+*.deb
+*.AppImage
+*.tar.*

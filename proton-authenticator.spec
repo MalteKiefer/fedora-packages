@@ -7,8 +7,8 @@
 %global         __requires_exclude_from ^/usr/lib/proton-authenticator/.*$
 
 Name:           proton-authenticator
-Version:        1.1.6
-Release:        4%{?dist}
+Version:        1.1.7
+Release:        1%{?dist}
 Summary:        Proton Authenticator — 2FA app with secure sync and backup
 License:        GPL-3.0-or-later
 URL:            https://proton.me/authenticator
@@ -107,5 +107,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Thu Dec 24 2026 Malte Kiefer - 1.1.7-1
+- Update to 1.1.7
+
 * Sun Apr 19 2026 Malte Kiefer <malte.kiefer@aleph-alpha.com> - 1.1.4-3
 - Initial Fedora COPR packaging, repack of upstream amd64 .deb

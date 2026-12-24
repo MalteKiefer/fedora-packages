@@ -7,14 +7,16 @@
 %global         __requires_exclude_from ^/opt/%{name}/.*$
 
 Name:           tutanota-desktop
-Version:        355.260720.0
-Release:        2%{?dist}
+Version:        377.261215.0
+Release:        1%{?dist}
 Summary:        Desktop client for Tuta Mail (formerly Tutanota) secure e-mail
 License:        GPL-3.0-or-later
 URL:            https://tuta.com/secure-email
 
 Source0:        https://github.com/tutao/tutanota/releases/download/%{name}-release-%{version}/%{name}-linux.AppImage#/%{name}-%{version}.AppImage
-Source1:        https://app.tuta.com/desktop/linux-sig.bin#/linux-sig-%{version}.bin
+# Upstream only offers the signature of the latest release (unversioned URL), so it
+# is committed here: curl -o %%{name}-<version>.sig https://app.tuta.com/desktop/linux-sig.bin
+Source1:        %{name}-%{version}.sig
 Source2:        https://github.com/tutao/tutanota/raw/%{name}-release-%{version}/tutao-pub.pem#/tutao-pub-%{version}.pem
 
 ExclusiveArch:  x86_64
@@ -126,5 +128,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*.png
 
 %changelog
+* Thu Dec 24 2026 Malte Kiefer - 377.261215.0-1
+- Update to 377.261215.0
+- Keep the detached signature in the repository
+
 * Sun Apr 19 2026 Malte Kiefer <malte.kiefer@aleph-alpha.com> - 340.260326.1-1
 - Initial Fedora COPR packaging, repack of upstream signed AppImage

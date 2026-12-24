@@ -1,0 +1,29 @@
+#!/bin/bash
+# Print the spec files to test as a JSON list.
+# MANUAL_SPECS: explicit list, BASE_SHA: base of a pull request, neither: all.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if [ -n "${MANUAL_SPECS:-}" ]; then
+  specs=$(printf '%s\n' ${MANUAL_SPECS})
+elif [ -n "${BASE_SHA:-}" ]; then
+  changed=$(git diff --name-only "${BASE_SHA}...HEAD")
+  # Changes to the build or test tooling affect every package
+  if grep -qE '^(ci/(build|smoke|select)\.sh|\.github/workflows/pr-build\.yml)$' <<< "${changed}"; then
+    specs=$(ls *.spec)
+  else
+    specs=$(grep -E '^[^/]+\.spec$' <<< "${changed}" || true)
+    for file in $(grep -E '^[^/]+\.(patch|sig|tar\.gz)$' <<< "${changed}" || true); do
+      name=${file%.patch}
+      specs+=$'\n'$(grep -lF "${name}" *.spec || true)
+      [[ ${file} == *.sig ]] && specs+=$'\n'tutanota-desktop.spec
+      [[ ${file} == *.tar.gz ]] && specs+=$'\n'epson-inkjet-printer-escpr2.spec
+    done
+  fi
+else
+  specs=$(ls *.spec)
+fi
+
+# Only existing spec files in the repository root
+list=$(for s in ${specs}; do if [[ ${s} == *.spec && ${s} != */* && -f ${s} ]]; then echo "${s}"; fi; done | sort -u)
+printf '['; printf '%s\n' ${list} | awk 'NF {printf "%s\"%s\"", sep, $0; sep=","}'; printf ']\n'

@@ -1,0 +1,72 @@
+name: Build and test packages
+
+on:
+  pull_request:
+    paths:
+      - '*.spec'
+      - '*.patch'
+      - '*.sig'
+      - '*.tar.gz'
+      - '.copr/**'
+      - 'ci/**'
+      - '.github/workflows/pr-build.yml'
+  workflow_dispatch:
+    inputs:
+      specs:
+        description: 'Space-separated spec files (empty = all).'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    outputs:
+      specs: ${{ steps.select.outputs.specs }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: select
+        env:
+          MANUAL_SPECS: ${{ github.event.inputs.specs }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: echo "specs=$(ci/select.sh)" >> "${GITHUB_OUTPUT}"
+
+  build:
+    needs: select
+    if: needs.select.outputs.specs != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        fedora: [43, 44, 45]
+        spec: ${{ fromJSON(needs.select.outputs.specs) }}
+    name: ${{ matrix.spec }} (Fedora ${{ matrix.fedora }})
+    container:
+      image: fedora:${{ matrix.fedora }}
+      options: --user 0
+    steps:
+      - name: Install tools
+        run: dnf -y install git rpm-build rpmdevtools make curl which findutils 'dnf5-command(builddep)'
+
+      - uses: actions/checkout@v4
+
+      - name: Build
+        env:
+          SPEC: ${{ matrix.spec }}
+        run: ci/build.sh "${SPEC}" /tmp/out
+
+      - name: Install and test
+        env:
+          SPEC: ${{ matrix.spec }}
+        run: |
+          dnf -y install /tmp/out/rpms/*/*.rpm
+          ci/smoke.sh "${SPEC%.spec}"

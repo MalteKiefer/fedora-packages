@@ -1,0 +1,13 @@
+# Build output and downloaded sources
+*.rpm
+*.deb
+*.AppImage
+*.tar.*
+# Vendor source without a reachable mirror
+!epson-inkjet-printer-escpr2-*.tar.gz
+
+# Local only
+graphify-out/
+HANDOVER.md
+.claude/checkpoints/
+__pycache__/
