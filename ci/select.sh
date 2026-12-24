@@ -13,10 +13,11 @@ elif [ -n "${BASE_SHA:-}" ]; then
     specs=$(ls *.spec)
   else
     specs=$(grep -E '^[^/]+\.spec$' <<< "${changed}" || true)
-    for file in $(grep -E '^[^/]+\.(patch|sig)$' <<< "${changed}" || true); do
+    for file in $(grep -E '^[^/]+\.(patch|sig|tar\.gz)$' <<< "${changed}" || true); do
       name=${file%.patch}
       specs+=$'\n'$(grep -lF "${name}" *.spec || true)
       [[ ${file} == *.sig ]] && specs+=$'\n'tutanota-desktop.spec
+      [[ ${file} == *.tar.gz ]] && specs+=$'\n'epson-inkjet-printer-escpr2.spec
     done
   fi
 else

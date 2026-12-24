@@ -3,6 +3,8 @@
 *.deb
 *.AppImage
 *.tar.*
+# Vendor source without a reachable mirror
+!epson-inkjet-printer-escpr2-*.tar.gz
 
 # Local only
 graphify-out/

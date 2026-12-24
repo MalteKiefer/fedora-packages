@@ -22,9 +22,8 @@ AUR = "https://aur.archlinux.org"
 
 
 def get(url):
-    # Epson wants a browser, the AUR blocks browser-like clients
-    agent = "Mozilla/5.0 Firefox" if "epson.com" in url else "fedora-packages-update"
-    req = urllib.request.Request(url, headers={"User-Agent": agent})
+    # The AUR blocks browser-like clients
+    req = urllib.request.Request(url, headers={"User-Agent": "fedora-packages-update"})
     with urllib.request.urlopen(req, timeout=600) as r:
         return r.read()
 
@@ -55,11 +54,14 @@ def apt_latest(url):
     return max(stanzas, key=lambda s: vkey(s["Version"]))
 
 
-def aur_pkgbuild(name):
+def aur_version(name):
     text = get(f"{AUR}/cgit/aur.git/plain/PKGBUILD?h={name}").decode()
-    version = re.search(r"^pkgver=(\S+)", text, re.M).group(1)
-    source = re.search(r"https://download-center\.epson\.com/f/module/([0-9a-f-]+)/", text)
-    return text, version, source.group(1) if source else None
+    return re.search(r"^pkgver=(\S+)", text, re.M).group(1)
+
+
+def escpr():
+    data = json.loads(get("https://sources.debian.org/api/src/epson-inkjet-printer-escpr/"))
+    return max((v["version"].split("-")[0] for v in data["versions"]), key=vkey), None
 
 
 # Each source returns the latest upstream version and, if needed, extra data.
@@ -95,11 +97,6 @@ def flutter():
     return r["version"], r["dart_sdk_version"].split()[0]
 
 
-def epson(name):
-    _, version, module = aur_pkgbuild(name)
-    return version, module
-
-
 SOURCES = {
     "claude-code": claude_code,
     "claude-desktop": claude_desktop,
@@ -110,11 +107,10 @@ SOURCES = {
     "proton-authenticator": proton,
     "tutanota-desktop": tutanota,
     "flutter": flutter,
-    "epson-inkjet-printer-escpr": lambda: epson("epson-inkjet-printer-escpr"),
-    "epson-inkjet-printer-escpr2": lambda: epson("epson-inkjet-printer-escpr2"),
+    "epson-inkjet-printer-escpr": escpr,
 }
-# Static vendor drivers whose URL cannot be derived from the version: report only
-MANUAL = ["brother-mfc-l3750cdw", "brother-mfc-l3770cdw"]
+# Vendor drivers whose source cannot be fetched by a runner: report only
+MANUAL = ["brother-mfc-l3750cdw", "brother-mfc-l3770cdw", "epson-inkjet-printer-escpr2"]
 
 
 def spec_version(text, name):
@@ -145,7 +141,7 @@ def outdated():
         problems.append(f"jdownloader2: {e}")
     for name in MANUAL:
         try:
-            new = aur_pkgbuild(name)[1]
+            new = aur_version(name)
             old = spec_version((ROOT / f"{name}.spec").read_text(), name)
             if vkey(new) > vkey(old):
                 problems.append(f"{name}: {old} -> {new}, update by hand")
@@ -177,16 +173,6 @@ def apply(name, new, extra):
     elif name == "flutter":
         text = re.sub(r"(flutter_version\s+)\S+", rf"\g<1>{new}", text)
         text = re.sub(r"(dart_version\s+)\S+", rf"\g<1>{extra}", text)
-    elif name.startswith("epson"):
-        old = spec_version(text, name)
-        old_module = re.search(r"f/module/([0-9a-f-]+)/", text).group(1)
-        makefile = ROOT / ".copr/Makefile"
-        make = makefile.read_text()
-        make = make.replace(old_module, extra).replace(f"{name}-{old}-1", f"{name}-{new}-1")
-        makefile.write_text(make)
-        text = text.replace(old_module, extra)
-        text = re.sub(r"(?m)^(Version:\s+)\S+", rf"\g<1>{new}", text)
-        changed.append(".copr/Makefile")
     else:
         old = spec_version(text, name)
         text = re.sub(r"(?m)^(Version:\s+)\S+", rf"\g<1>{new}", text)
@@ -196,6 +182,9 @@ def apply(name, new, extra):
         text = set_checksum(text, 0, manifest["platforms"]["linux-x64"]["checksum"])
     elif name in ("claude-desktop", "chatgpt-desktop"):
         text = set_checksum(text, 0, extra)
+    elif name == "epson-inkjet-printer-escpr":
+        url = f"https://deb.debian.org/debian/pool/main/e/{name}/{name}_{new}.orig.tar.gz"
+        text = set_checksum(text, 0, sha256(url))
     elif name == "starship":
         base = f"https://github.com/starship/starship/releases/download/v{new}"
         text = set_checksum(text, 0, sha256(f"{base}/starship-x86_64-unknown-linux-musl.tar.gz"))

@@ -7,7 +7,8 @@ Summary:        Epson Inkjet Printer Driver (ESC/P-R) for Linux
 License:        GPL-2.0-or-later
 URL:            http://support.epson.net/linux/Printer/LSB_distribution_pages/en/escpr.php
 
-Source0:        https://download-center.epson.com/f/module/d3003be6-1230-4495-a683-b627604d565c/%{name}-%{version}-1.src.rpm
+# Epson's server rejects build machines, Debian mirrors the upstream tarball
+Source0:        https://deb.debian.org/debian/pool/main/e/%{name}/%{name}_%{version}.orig.tar.gz
 
 ExclusiveArch:  x86_64 aarch64
 
@@ -29,15 +30,11 @@ printing, and multiple paper sizes. The driver communicates with the
 printer using the ESC/P-R raster command protocol.
 
 %prep
-# Source is a src.rpm containing a tarball
-rpm2cpio %{SOURCE0} | cpio -idmv
-tar xzf %{name}-%{version}-1.tar.gz
-cd %{name}-%{version}
+echo '05bba6cfff028b46272d8d430dd421491c0c71b9f813ba33d611e3a3dcaa138e  %{SOURCE0}' | sha256sum -c -
+%setup -q
 autoreconf -vif
 
 %build
-cd %{name}-%{version}
-
 CFLAGS="%{optflags} -Wno-implicit-function-declaration"
 
 %configure \
@@ -47,11 +44,10 @@ CFLAGS="%{optflags} -Wno-implicit-function-declaration"
 %make_build
 
 %install
-cd %{name}-%{version}
 %make_install
 
 %files
-%license %{name}-%{version}/COPYING
+%license COPYING
 %{_prefix}/lib/cups/filter/epson-escpr
 %{_prefix}/lib/cups/filter/epson-escpr-wrapper
 %{_datadir}/ppd/%{name}/
@@ -61,7 +57,7 @@ cd %{name}-%{version}
 
 %changelog
 * Thu Dec 24 2026 Malte Kiefer - 1.8.10-1
-- Update to 1.8.10
+- Update to 1.8.10, take the source from Debian
 
 * Thu Dec 24 2026 Malte Kiefer - 1.8.8-2
 - Install the CUPS filters into /usr/lib/cups/filter where cupsd looks for them

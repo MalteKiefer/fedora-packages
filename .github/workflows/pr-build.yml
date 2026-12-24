@@ -6,6 +6,7 @@ on:
       - '*.spec'
       - '*.patch'
       - '*.sig'
+      - '*.tar.gz'
       - '.copr/**'
       - 'ci/**'
       - '.github/workflows/pr-build.yml'

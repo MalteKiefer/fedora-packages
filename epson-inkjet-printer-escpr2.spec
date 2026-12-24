@@ -7,7 +7,9 @@ Summary:        Epson Inkjet Printer Driver 2 (ESC/P-R) for Linux
 License:        LGPL-2.0-or-later
 URL:            https://support.epson.net/linux/Printer/LSB_distribution_pages/en/escpr2.php
 
-Source0:        https://download-center.epson.com/f/module/9d94d78a-8f8c-44da-adbb-4b9026bcf218/%{name}-%{version}-1.tar.gz
+# Epson's server rejects build machines and no mirror has this driver, so the
+# upstream tarball is committed here
+Source0:        %{name}-%{version}-1.tar.gz
 Patch0:         bug_x86_64.patch
 
 ExclusiveArch:  x86_64 aarch64 %{ix86}
@@ -31,7 +33,7 @@ printing, high-resolution output, and additional media types including
 Velvet Fine Art Paper.
 
 %prep
-# Source tarball contains a nested tarball
+echo 'cc938c00bd02618757b643891cd8a28d52f9539c9865874a3cdca379ebb85cd5  %{SOURCE0}' | sha256sum -c -
 tar xvf %{SOURCE0}
 cd %{name}-%{version}
 %patch -P0 -p1
