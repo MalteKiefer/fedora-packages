@@ -99,6 +99,7 @@ def flutter():
 
 SOURCES = {
     "claude-code": claude_code,
+    "handy": lambda: (github_latest("cjpais/Handy"), None),
     "claude-desktop": claude_desktop,
     "chatgpt-desktop": chatgpt,
     "starship": lambda: (github_latest("starship/starship"), None),
@@ -189,6 +190,10 @@ def apply(name, new, extra):
         base = f"https://github.com/starship/starship/releases/download/v{new}"
         text = set_checksum(text, 0, sha256(f"{base}/starship-x86_64-unknown-linux-musl.tar.gz"))
         text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/starship/starship/v{new}/LICENSE"))
+    elif name == "handy":
+        base = f"https://github.com/cjpais/Handy/releases/download/v{new}"
+        text = set_checksum(text, 0, sha256(f"{base}/Handy-{new}-1.x86_64.rpm"))
+        text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/cjpais/Handy/v{new}/LICENSE"))
     elif name == "yazi":
         assets = f"https://raw.githubusercontent.com/sxyazi/yazi/v{new}/assets"
         text = set_checksum(text, 0, sha256(f"https://github.com/sxyazi/yazi/releases/download/v{new}/yazi-x86_64-unknown-linux-gnu.zip"))
