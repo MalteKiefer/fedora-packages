@@ -9,7 +9,7 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 missing=$(rpm -ql "${pkg}" | while read -r f; do
   [ -f "$f" ] && [ ! -L "$f" ] && [ "$(head -c4 "$f" | tail -c3 | tr -d '\0')" = ELF ] || continue
   case $f in *libqt[56]_shim.so|*/prebuilds/darwin*|*/prebuilds/win32*|*/prebuilds/linux-arm*|*musl*) continue ;; esac
-  LD_LIBRARY_PATH=$(dirname "$f"):/opt/Obsidian ldd "$f" 2>/dev/null | awk -v f="$f" '/not found/ {print f": "$1}'
+  LD_LIBRARY_PATH=$(dirname "$f"):/opt/Obsidian:/opt/zen ldd "$f" 2>/dev/null | awk -v f="$f" '/not found/ {print f": "$1}'
 done)
 [ -z "${missing}" ] || fail "missing libraries: ${missing}"
 
@@ -61,6 +61,7 @@ case ${pkg} in
   proton-authenticator)   gui proton-authenticator ;;
   handy)                  gui handy ;;
   element-desktop)        gui element-desktop --no-sandbox ;;
+  zen-browser)            gui zen-browser ;;
   jdownloader2)           getent passwd jdownloader >/dev/null || fail "service user missing"
                           [ -f /usr/lib/systemd/system/jdownloader.service ] || fail "unit missing" ;;
   brother-*)              print_test "$(ppd_of '/cups/model/.*\.ppd$')" ;;
