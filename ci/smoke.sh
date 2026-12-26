@@ -60,6 +60,7 @@ case ${pkg} in
   chatgpt-desktop)        gui chatgpt --no-sandbox ;;
   proton-authenticator)   gui proton-authenticator ;;
   handy)                  gui handy ;;
+  element-desktop)        gui element-desktop --no-sandbox ;;
   jdownloader2)           getent passwd jdownloader >/dev/null || fail "service user missing"
                           [ -f /usr/lib/systemd/system/jdownloader.service ] || fail "unit missing" ;;
   brother-*)              print_test "$(ppd_of '/cups/model/.*\.ppd$')" ;;
