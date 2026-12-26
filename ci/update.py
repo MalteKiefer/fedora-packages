@@ -108,6 +108,7 @@ SOURCES = {
     "claude-desktop": claude_desktop,
     "chatgpt-desktop": chatgpt,
     "element-desktop": element,
+    "zen-browser": lambda: (github_latest("zen-browser/desktop"), None),
     "starship": lambda: (github_latest("starship/starship"), None),
     "yazi": lambda: (github_latest("sxyazi/yazi"), None),
     "obsidian": lambda: (github_latest("obsidianmd/obsidian-releases"), None),
@@ -201,6 +202,9 @@ def apply(name, new, extra):
         text = set_checksum(text, 0, extra)
         text = set_checksum(text, 1, sha256(f"{tag}/LICENSE-AGPL-3.0"))
         text = set_checksum(text, 2, sha256(f"{tag}/LICENSE-GPL-3.0"))
+    elif name == "zen-browser":
+        text = set_checksum(text, 0, sha256(f"https://github.com/zen-browser/desktop/releases/download/{new}/zen.linux-x86_64.tar.xz"))
+        text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/zen-browser/desktop/{new}/LICENSE"))
     elif name == "handy":
         base = f"https://github.com/cjpais/Handy/releases/download/v{new}"
         text = set_checksum(text, 0, sha256(f"{base}/Handy-{new}-1.x86_64.rpm"))
