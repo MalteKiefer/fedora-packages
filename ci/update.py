@@ -108,6 +108,7 @@ SOURCES = {
     "claude-desktop": claude_desktop,
     "chatgpt-desktop": chatgpt,
     "element-desktop": element,
+    "rustdesk": lambda: (github_latest("rustdesk/rustdesk"), None),
     "zen-browser": lambda: (github_latest("zen-browser/desktop"), None),
     "starship": lambda: (github_latest("starship/starship"), None),
     "yazi": lambda: (github_latest("sxyazi/yazi"), None),
@@ -205,6 +206,9 @@ def apply(name, new, extra):
     elif name == "zen-browser":
         text = set_checksum(text, 0, sha256(f"https://github.com/zen-browser/desktop/releases/download/{new}/zen.linux-x86_64.tar.xz"))
         text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/zen-browser/desktop/{new}/LICENSE"))
+    elif name == "rustdesk":
+        text = set_checksum(text, 0, sha256(f"https://github.com/rustdesk/rustdesk/releases/download/{new}/rustdesk-{new}-0.x86_64.rpm"))
+        text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/rustdesk/rustdesk/{new}/LICENCE"))
     elif name == "handy":
         base = f"https://github.com/cjpais/Handy/releases/download/v{new}"
         text = set_checksum(text, 0, sha256(f"{base}/Handy-{new}-1.x86_64.rpm"))
