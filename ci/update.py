@@ -45,11 +45,11 @@ def github_latest(repo):
         return json.load(r)["tag_name"].lstrip("v")
 
 
-def apt_latest(url):
+def apt_latest(url, package=None):
     stanzas = []
     for block in get(url).decode().split("\n\n"):
         fields = dict(re.findall(r"^(Version|SHA256): (\S+)", block, re.M))
-        if "Version" in fields:
+        if "Version" in fields and (not package or f"Package: {package}" in block.splitlines()):
             stanzas.append(fields)
     return max(stanzas, key=lambda s: vkey(s["Version"]))
 
@@ -79,6 +79,11 @@ def chatgpt():
     return s["Version"], s["SHA256"]
 
 
+def element():
+    s = apt_latest("https://packages.element.io/debian/dists/default/main/binary-amd64/Packages", "element-desktop")
+    return s["Version"], s["SHA256"]
+
+
 def proton():
     data = json.loads(get("https://proton.me/download/authenticator/linux/version.json"))
     stable = [r["Version"] for r in data["Releases"] if r["CategoryName"] == "Stable"]
@@ -102,6 +107,7 @@ SOURCES = {
     "handy": lambda: (github_latest("cjpais/Handy"), None),
     "claude-desktop": claude_desktop,
     "chatgpt-desktop": chatgpt,
+    "element-desktop": element,
     "starship": lambda: (github_latest("starship/starship"), None),
     "yazi": lambda: (github_latest("sxyazi/yazi"), None),
     "obsidian": lambda: (github_latest("obsidianmd/obsidian-releases"), None),
@@ -190,6 +196,11 @@ def apply(name, new, extra):
         base = f"https://github.com/starship/starship/releases/download/v{new}"
         text = set_checksum(text, 0, sha256(f"{base}/starship-x86_64-unknown-linux-musl.tar.gz"))
         text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/starship/starship/v{new}/LICENSE"))
+    elif name == "element-desktop":
+        tag = f"https://raw.githubusercontent.com/element-hq/element-web/v{new}"
+        text = set_checksum(text, 0, extra)
+        text = set_checksum(text, 1, sha256(f"{tag}/LICENSE-AGPL-3.0"))
+        text = set_checksum(text, 2, sha256(f"{tag}/LICENSE-GPL-3.0"))
     elif name == "handy":
         base = f"https://github.com/cjpais/Handy/releases/download/v{new}"
         text = set_checksum(text, 0, sha256(f"{base}/Handy-{new}-1.x86_64.rpm"))
