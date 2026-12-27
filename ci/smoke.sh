@@ -66,6 +66,7 @@ case ${pkg} in
   rustdesk)               gui rustdesk
                           [ -f /usr/lib/systemd/system/rustdesk.service ] || fail "unit missing" ;;
   zen-browser)            gui zen-browser ;;
+  rio)                    rio --version ;;
   jdownloader2)           getent passwd jdownloader >/dev/null || fail "service user missing"
                           [ -f /usr/lib/systemd/system/jdownloader.service ] || fail "unit missing" ;;
   brother-*)              print_test "$(ppd_of '/cups/model/.*\.ppd$')" ;;
