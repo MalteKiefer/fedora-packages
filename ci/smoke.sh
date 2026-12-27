@@ -62,6 +62,7 @@ case ${pkg} in
   handy)                  gui handy ;;
   proton-pass)            gui proton-pass --no-sandbox ;;
   lumo)                   gui lumo-desktop ;;
+  proton-meet)            gui proton-meet --no-sandbox ;;
   element-desktop)        gui element-desktop --no-sandbox ;;
   rustdesk)               gui rustdesk
                           [ -f /usr/lib/systemd/system/rustdesk.service ] || fail "unit missing" ;;

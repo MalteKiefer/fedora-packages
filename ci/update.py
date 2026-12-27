@@ -115,6 +115,7 @@ SOURCES = {
     "obsidian": lambda: (github_latest("obsidianmd/obsidian-releases"), None),
     "proton-authenticator": lambda: proton("authenticator/linux"),
     "proton-pass": lambda: proton("PassDesktop/linux/x64"),
+    "proton-meet": lambda: proton("meet/linux"),
     # Proton publishes no version feed for Lumo, the AUR package tracks it
     "lumo": lambda: (aur_version("lumo-bin"), None),
     "tutanota-desktop": tutanota,
@@ -214,6 +215,8 @@ def apply(name, new, extra):
         text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/rustdesk/rustdesk/{new}/LICENCE"))
     elif name == "proton-pass":
         text = set_checksum(text, 0, sha256(f"https://proton.me/download/pass/linux/proton-pass-{new}-1.x86_64.rpm"))
+    elif name == "proton-meet":
+        text = set_checksum(text, 0, sha256(f"https://proton.me/download/meet/linux/{new}/ProtonMeet-desktop.rpm"))
     elif name == "lumo":
         text = set_checksum(text, 0, sha256(f"https://proton.me/download/lumo/linux/{new}/Lumo-{new}-1.x86_64.rpm"))
     elif name == "handy":
