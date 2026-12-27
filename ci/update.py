@@ -84,8 +84,8 @@ def element():
     return s["Version"], s["SHA256"]
 
 
-def proton():
-    data = json.loads(get("https://proton.me/download/authenticator/linux/version.json"))
+def proton(feed):
+    data = json.loads(get(f"https://proton.me/download/{feed}/version.json"))
     stable = [r["Version"] for r in data["Releases"] if r["CategoryName"] == "Stable"]
     return max(stable, key=vkey), None
 
@@ -113,7 +113,10 @@ SOURCES = {
     "starship": lambda: (github_latest("starship/starship"), None),
     "yazi": lambda: (github_latest("sxyazi/yazi"), None),
     "obsidian": lambda: (github_latest("obsidianmd/obsidian-releases"), None),
-    "proton-authenticator": proton,
+    "proton-authenticator": lambda: proton("authenticator/linux"),
+    "proton-pass": lambda: proton("PassDesktop/linux/x64"),
+    # Proton publishes no version feed for Lumo, the AUR package tracks it
+    "lumo": lambda: (aur_version("lumo-bin"), None),
     "tutanota-desktop": tutanota,
     "flutter": flutter,
     "epson-inkjet-printer-escpr": escpr,
@@ -209,6 +212,10 @@ def apply(name, new, extra):
     elif name == "rustdesk":
         text = set_checksum(text, 0, sha256(f"https://github.com/rustdesk/rustdesk/releases/download/{new}/rustdesk-{new}-0.x86_64.rpm"))
         text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/rustdesk/rustdesk/{new}/LICENCE"))
+    elif name == "proton-pass":
+        text = set_checksum(text, 0, sha256(f"https://proton.me/download/pass/linux/proton-pass-{new}-1.x86_64.rpm"))
+    elif name == "lumo":
+        text = set_checksum(text, 0, sha256(f"https://proton.me/download/lumo/linux/{new}/Lumo-{new}-1.x86_64.rpm"))
     elif name == "handy":
         base = f"https://github.com/cjpais/Handy/releases/download/v{new}"
         text = set_checksum(text, 0, sha256(f"{base}/Handy-{new}-1.x86_64.rpm"))
