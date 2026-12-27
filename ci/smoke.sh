@@ -60,6 +60,8 @@ case ${pkg} in
   chatgpt-desktop)        gui chatgpt --no-sandbox ;;
   proton-authenticator)   gui proton-authenticator ;;
   handy)                  gui handy ;;
+  proton-pass)            gui proton-pass --no-sandbox ;;
+  lumo)                   gui lumo-desktop ;;
   element-desktop)        gui element-desktop --no-sandbox ;;
   rustdesk)               gui rustdesk
                           [ -f /usr/lib/systemd/system/rustdesk.service ] || fail "unit missing" ;;
