@@ -90,6 +90,13 @@ def proton(feed):
     return max(stable, key=vkey), None
 
 
+def ghostty():
+    # Releases are plain v* tags without a GitHub release
+    refs = subprocess.run(["git", "ls-remote", "--tags", "https://github.com/ghostty-org/ghostty"],
+                          capture_output=True, text=True, check=True).stdout
+    return max(re.findall(r"refs/tags/v(\d+\.\d+\.\d+)$", refs, re.M), key=vkey), None
+
+
 def tutanota():
     text = get("https://app.tuta.com/desktop/latest-linux.yml").decode()
     return re.search(r"^version: (\S+)", text, re.M).group(1), None
@@ -122,6 +129,7 @@ SOURCES = {
     "rio": lambda: (github_latest("raphamorim/rio"), None),
     "waveterm": lambda: (github_latest("wavetermdev/waveterm"), None),
     "tabby": lambda: (github_latest("Eugeny/tabby"), None),
+    "ghostty": ghostty,
     "tutanota-desktop": tutanota,
     "flutter": flutter,
     "epson-inkjet-printer-escpr": escpr,
@@ -234,6 +242,9 @@ def apply(name, new, extra):
     elif name == "tabby":
         text = set_checksum(text, 0, sha256(f"https://github.com/Eugeny/tabby/releases/download/v{new}/tabby-{new}-linux-x64.rpm"))
         text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/Eugeny/tabby/v{new}/LICENSE"))
+    elif name == "ghostty":
+        # A new release may require another Zig or arocc: the pull request build shows it
+        text = set_checksum(text, 0, sha256(f"https://release.files.ghostty.org/{new}/ghostty-{new}.tar.gz"))
     elif name == "handy":
         base = f"https://github.com/cjpais/Handy/releases/download/v{new}"
         text = set_checksum(text, 0, sha256(f"{base}/Handy-{new}-1.x86_64.rpm"))

@@ -75,6 +75,7 @@ case ${pkg} in
   rio)                    rio --version ;;
   waveterm)               gui waveterm --no-sandbox ;;
   tabby)                  gui tabby --no-sandbox ;;
+  ghostty)                ghostty --version ;;
   jdownloader2)           getent passwd jdownloader >/dev/null || fail "service user missing"
                           [ -f /usr/lib/systemd/system/jdownloader.service ] || fail "unit missing" ;;
   brother-*)              print_test "$(ppd_of '/cups/model/.*\.ppd$')" ;;
