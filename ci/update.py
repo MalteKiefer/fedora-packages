@@ -116,6 +116,7 @@ SOURCES = {
     "proton-authenticator": lambda: proton("authenticator/linux"),
     "proton-pass": lambda: proton("PassDesktop/linux/x64"),
     "proton-meet": lambda: proton("meet/linux"),
+    "protonmail-bridge": lambda: (github_latest("ProtonMail/proton-bridge"), None),
     # Proton publishes no version feed for Lumo, the AUR package tracks it
     "lumo": lambda: (aur_version("lumo-bin"), None),
     "tutanota-desktop": tutanota,
@@ -217,6 +218,8 @@ def apply(name, new, extra):
         text = set_checksum(text, 0, sha256(f"https://proton.me/download/pass/linux/proton-pass-{new}-1.x86_64.rpm"))
     elif name == "proton-meet":
         text = set_checksum(text, 0, sha256(f"https://proton.me/download/meet/linux/{new}/ProtonMeet-desktop.rpm"))
+    elif name == "protonmail-bridge":
+        text = set_checksum(text, 0, sha256(f"https://github.com/ProtonMail/proton-bridge/releases/download/v{new}/protonmail-bridge-{new}-1.x86_64.rpm"))
     elif name == "lumo":
         text = set_checksum(text, 0, sha256(f"https://proton.me/download/lumo/linux/{new}/Lumo-{new}-1.x86_64.rpm"))
     elif name == "handy":

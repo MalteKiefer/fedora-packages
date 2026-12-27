@@ -8,8 +8,12 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 # Every shipped binary must find its libraries (the Qt shims of Chromium are optional)
 missing=$(rpm -ql "${pkg}" | while read -r f; do
   [ -f "$f" ] && [ ! -L "$f" ] && [ "$(head -c4 "$f" | tail -c3 | tr -d '\0')" = ELF ] || continue
-  case $f in *libqt[56]_shim.so|*/prebuilds/darwin*|*/prebuilds/win32*|*/prebuilds/linux-arm*|*musl*) continue ;; esac
-  LD_LIBRARY_PATH=$(dirname "$f"):/opt/Obsidian:/opt/zen:/usr/share/rustdesk/lib ldd "$f" 2>/dev/null | awk -v f="$f" '/not found/ {print f": "$1}'
+  case $f in *libqt[56]_shim.so|*/prebuilds/darwin*|*/prebuilds/win32*|*/prebuilds/linux-arm*|*musl*) continue ;;
+    # Unused parts of the Qt bundle of Bridge
+    /usr/lib/protonmail/bridge/qml/*) continue ;;
+    */bridge/plugins/designer/*|*/bridge/plugins/egldeviceintegrations/*|*/bridge/plugins/help/*|*/bridge/plugins/position/*|*/bridge/plugins/qmllint/*|*/bridge/plugins/qmlls/*|*/bridge/plugins/sqldrivers/*|*/bridge/plugins/webview/*) continue ;;
+  esac
+  LD_LIBRARY_PATH=$(dirname "$f"):/opt/Obsidian:/opt/zen:/usr/share/rustdesk/lib:/usr/lib/protonmail/bridge/lib ldd "$f" 2>/dev/null | awk -v f="$f" '/not found/ {print f": "$1}'
 done)
 [ -z "${missing}" ] || fail "missing libraries: ${missing}"
 
@@ -63,6 +67,7 @@ case ${pkg} in
   proton-pass)            gui proton-pass --no-sandbox ;;
   lumo)                   gui lumo-desktop ;;
   proton-meet)            gui proton-meet --no-sandbox ;;
+  protonmail-bridge)      gui protonmail-bridge ;;
   element-desktop)        gui element-desktop --no-sandbox ;;
   rustdesk)               gui rustdesk
                           [ -f /usr/lib/systemd/system/rustdesk.service ] || fail "unit missing" ;;
