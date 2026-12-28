@@ -23,6 +23,7 @@ BuildRequires:  gtk4-devel
 BuildRequires:  gtk4-layer-shell-devel
 BuildRequires:  libadwaita-devel
 BuildRequires:  pkgconf-pkg-config
+BuildRequires:  pkgconfig(egl)
 BuildRequires:  xz
 
 %description
