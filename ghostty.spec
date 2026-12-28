@@ -53,6 +53,9 @@ done
 
 %install
 cp -a stage/usr %{buildroot}/
+# Static libraries are not shipped. Their member names carry paths, which
+# breaks strip in brp-strip-lto.
+find %{buildroot}%{_prefix} -name '*.a' -delete
 
 %files
 %license LICENSE
