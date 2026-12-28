@@ -14,6 +14,10 @@ URL:            https://ghostty.org
 Source0:        https://release.files.ghostty.org/%{version}/ghostty-%{version}.tar.gz
 # Fedora does not ship the Zig release Ghostty requires
 Source1:        https://ziglang.org/download/%{zig_version}/zig-x86_64-linux-%{zig_version}.tar.xz
+# Dependency of translate_c that Zig would clone from codeberg.org, which often fails.
+# Unpacked into zig-pkg/ under the hash that translate_c pins.
+%global         arocc_hash aro-0.0.0-JSD1QtuBNwCASyBtNF3pqTl_W3oAJQGEVyFAtrBSE_Pa
+Source2:        https://codeberg.org/ziglang/arocc/archive/d0c8c4d9c55daa7ef6e40cf0f630a5b5e900989b.tar.gz#/arocc-d0c8c4d.tar.gz
 
 ExclusiveArch:  x86_64
 
@@ -33,6 +37,8 @@ Ghostty is a terminal emulator that uses native UI and GPU acceleration.
 echo 'cb188ac6c3a8278d5fd7bfef15d8c017104c87f638b5560eb38024a71ae0f005  %{SOURCE0}' | sha256sum -c -
 echo '1cbe9df9f27e6b78d14ccbca43b6703a404ef79ef1c463de901d7f088d4e2026  %{SOURCE1}' | sha256sum -c -
 %setup -q -a 1
+mkdir -p zig-pkg/%{arocc_hash}
+tar -xzf %{SOURCE2} --strip-components=1 -C zig-pkg/%{arocc_hash}
 
 %build
 # Zig fetches the dependencies pinned by hash in build.zig.zon (network build)
