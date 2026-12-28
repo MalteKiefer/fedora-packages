@@ -8,7 +8,7 @@
 %global         __requires_exclude_from ^/usr/lib/chatgpt/.*$
 
 Name:           chatgpt-desktop
-Version:        26.1218.51550
+Version:        26.1218.102019
 Release:        1%{?dist}
 Summary:        ChatGPT desktop app
 License:        LicenseRef-OpenAI-Proprietary
@@ -66,7 +66,7 @@ upstream Debian package. The AppArmor profile of the .deb is not installed,
 Fedora uses SELinux.
 
 %prep
-echo 'cb236399f84e7c71f5507bf3c5f1bebed5e1d23e69c941ffd336899a00444201  %{SOURCE0}' | sha256sum -c -
+echo '1b51bd484ca2c148fd7bee1f10254dce95750dc8c8853d6e8aa9c10072b6e90b  %{SOURCE0}' | sha256sum -c -
 ar x %{SOURCE0}
 tar -xf data.tar.xz
 
@@ -96,5 +96,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/doc/chatgpt
 
 %changelog
+* Mon Dec 28 2026 Malte Kiefer - 26.1218.102019-1
+- Update to 26.1218.102019
+
 * Thu Dec 24 2026 Malte Kiefer - 26.1218.51550-1
 - Initial packaging
