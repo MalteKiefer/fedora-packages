@@ -121,6 +121,7 @@ SOURCES = {
     "lumo": lambda: (aur_version("lumo-bin"), None),
     "rio": lambda: (github_latest("raphamorim/rio"), None),
     "waveterm": lambda: (github_latest("wavetermdev/waveterm"), None),
+    "tabby": lambda: (github_latest("Eugeny/tabby"), None),
     "tutanota-desktop": tutanota,
     "flutter": flutter,
     "epson-inkjet-printer-escpr": escpr,
@@ -230,6 +231,9 @@ def apply(name, new, extra):
     elif name == "waveterm":
         text = set_checksum(text, 0, sha256(f"https://github.com/wavetermdev/waveterm/releases/download/v{new}/waveterm-linux-x86_64-{new}.rpm"))
         text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/wavetermdev/waveterm/v{new}/LICENSE"))
+    elif name == "tabby":
+        text = set_checksum(text, 0, sha256(f"https://github.com/Eugeny/tabby/releases/download/v{new}/tabby-{new}-linux-x64.rpm"))
+        text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/Eugeny/tabby/v{new}/LICENSE"))
     elif name == "handy":
         base = f"https://github.com/cjpais/Handy/releases/download/v{new}"
         text = set_checksum(text, 0, sha256(f"{base}/Handy-{new}-1.x86_64.rpm"))

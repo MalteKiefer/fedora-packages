@@ -13,7 +13,7 @@ missing=$(rpm -ql "${pkg}" | while read -r f; do
     /usr/lib/protonmail/bridge/qml/*) continue ;;
     */bridge/plugins/designer/*|*/bridge/plugins/egldeviceintegrations/*|*/bridge/plugins/help/*|*/bridge/plugins/position/*|*/bridge/plugins/qmllint/*|*/bridge/plugins/qmlls/*|*/bridge/plugins/sqldrivers/*|*/bridge/plugins/webview/*) continue ;;
   esac
-  LD_LIBRARY_PATH=$(dirname "$f"):/opt/Obsidian:/opt/zen:/usr/share/rustdesk/lib:/usr/lib/protonmail/bridge/lib:/opt/Wave ldd "$f" 2>/dev/null | awk -v f="$f" '/not found/ {print f": "$1}'
+  LD_LIBRARY_PATH=$(dirname "$f"):/opt/Obsidian:/opt/zen:/usr/share/rustdesk/lib:/usr/lib/protonmail/bridge/lib:/opt/Wave:/opt/Tabby ldd "$f" 2>/dev/null | awk -v f="$f" '/not found/ {print f": "$1}'
 done)
 [ -z "${missing}" ] || fail "missing libraries: ${missing}"
 
@@ -74,6 +74,7 @@ case ${pkg} in
   zen-browser)            gui zen-browser ;;
   rio)                    rio --version ;;
   waveterm)               gui waveterm --no-sandbox ;;
+  tabby)                  gui tabby --no-sandbox ;;
   jdownloader2)           getent passwd jdownloader >/dev/null || fail "service user missing"
                           [ -f /usr/lib/systemd/system/jdownloader.service ] || fail "unit missing" ;;
   brother-*)              print_test "$(ppd_of '/cups/model/.*\.ppd$')" ;;
