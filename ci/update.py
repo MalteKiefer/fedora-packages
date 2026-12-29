@@ -58,6 +58,24 @@ REPACKS = {
     "serverbox": ("lollipopkit/ServerBox", "v", "ServerBox_v{v}_x86_64.rpm"),
     "kelivo": ("Chevey339/kelivo", "v", "Kelivo_linux_{v}%2B{build}.rpm"),
     "teledrive": ("Mahmud0808/TeleDrive", "v", "teledrive-{v}.x86_64.rpm"),
+    "anytype": ("anyproto/anytype-ts", "v", "anytype-{v}.x86_64.rpm"),
+    "bruno": ("usebruno/bruno", "v", "bruno_{v}_x86_64_linux.rpm"),
+    "cherry-studio": ("CherryHQ/cherry-studio", "v", "Cherry-Studio-{v}-linux-x64.rpm"),
+    "clash-verge": ("clash-verge-rev/clash-verge-rev", "v", "Clash.Verge-{v}-1.x86_64.rpm"),
+    "drawio": ("jgraph/drawio-desktop", "v", "drawio-x86_64-{v}.rpm"),
+    "ferdium": ("ferdium/ferdium-app", "v", "Ferdium-linux-{v}-x86_64.rpm"),
+    "heroic": ("Heroic-Games-Launcher/HeroicGamesLauncher", "v", "Heroic-{v}-linux-x86_64.rpm"),
+    "super-productivity": ("super-productivity/super-productivity", "v", "superProductivity-x86_64.rpm"),
+    "youtube-music": ("pear-devs/pear-desktop", "v", "youtube-music-{v}.x86_64.rpm"),
+}
+
+# License file in the source repository, if it is not called LICENSE
+LICENSE_FILES = {
+    "anytype": "LICENSE.md",
+    "bruno": "license.md",
+    "ferdium": "LICENSE.md",
+    "heroic": "COPYING",
+    "youtube-music": "license",
 }
 
 
@@ -178,6 +196,15 @@ SOURCES = {
     "throne": lambda: (github_latest("throneproj/Throne"), None),
     "serverbox": lambda: (github_latest("lollipopkit/ServerBox"), None),
     "teledrive": lambda: (github_latest("Mahmud0808/TeleDrive"), None),
+    "anytype": lambda: (github_latest("anyproto/anytype-ts"), None),
+    "bruno": lambda: (github_latest("usebruno/bruno"), None),
+    "cherry-studio": lambda: (github_latest("CherryHQ/cherry-studio"), None),
+    "clash-verge": lambda: (github_latest("clash-verge-rev/clash-verge-rev"), None),
+    "drawio": lambda: (github_latest("jgraph/drawio-desktop"), None),
+    "ferdium": lambda: (github_latest("ferdium/ferdium-app"), None),
+    "heroic": lambda: (github_latest("Heroic-Games-Launcher/HeroicGamesLauncher"), None),
+    "super-productivity": lambda: (github_latest("super-productivity/super-productivity"), None),
+    "youtube-music": lambda: (github_latest("pear-devs/pear-desktop"), None),
     "kelivo": kelivo,
     "grok-build": lambda: (get("https://x.ai/cli/stable").decode().strip(), None),
     "orca-ide": lambda: (github_latest("stablyai/orca"), None),
@@ -326,7 +353,7 @@ def apply(name, new, extra):
         text = set_checksum(text, 0, sha256(url))
         # ServerBox ships its license inside the RPM
         if name != "serverbox":
-            text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/{repo}/{prefix}{new}/LICENSE"))
+            text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/{repo}/{prefix}{new}/{LICENSE_FILES.get(name, 'LICENSE')}"))
     elif name == "tabby":
         text = set_checksum(text, 0, sha256(f"https://github.com/Eugeny/tabby/releases/download/v{new}/tabby-{new}-linux-x64.rpm"))
         text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/Eugeny/tabby/v{new}/LICENSE"))
