@@ -130,6 +130,7 @@ SOURCES = {
     "waveterm": lambda: (github_latest("wavetermdev/waveterm"), None),
     "tabby": lambda: (github_latest("Eugeny/tabby"), None),
     "ghostty": ghostty,
+    "mattermost-desktop": lambda: (github_latest("mattermost/desktop"), None),
     "tutanota-desktop": tutanota,
     "flutter": flutter,
     "epson-inkjet-printer-escpr": escpr,
@@ -239,6 +240,8 @@ def apply(name, new, extra):
     elif name == "waveterm":
         text = set_checksum(text, 0, sha256(f"https://github.com/wavetermdev/waveterm/releases/download/v{new}/waveterm-linux-x86_64-{new}.rpm"))
         text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/wavetermdev/waveterm/v{new}/LICENSE"))
+    elif name == "mattermost-desktop":
+        text = set_checksum(text, 0, sha256(f"https://releases.mattermost.com/desktop/{new}/mattermost-desktop-{new}-linux-x86_64.rpm"))
     elif name == "tabby":
         text = set_checksum(text, 0, sha256(f"https://github.com/Eugeny/tabby/releases/download/v{new}/tabby-{new}-linux-x64.rpm"))
         text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/Eugeny/tabby/v{new}/LICENSE"))
