@@ -23,10 +23,17 @@ BuildRequires:  rpm
 Requires:       hicolor-icon-theme
 # Loaded at runtime, so not found by the automatic dependency generator
 Requires:       alsa-lib
+Requires:       cairo
+Requires:       fontconfig
+Requires:       gtk3
 Requires:       krb5-libs
 Requires:       libXcursor
 Requires:       libxcb
+Requires:       pango
+Requires:       vulkan-loader
 Requires:       xcb-util-cursor
+# The window needs a Vulkan driver, Mesa covers machines without a vendor one
+Recommends:     mesa-vulkan-drivers
 
 %description
 Motty is an SSH, SFTP, VNC and RDP client with port forwarding in one native
