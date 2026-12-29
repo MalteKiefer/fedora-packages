@@ -154,5 +154,10 @@ ci/build.sh <name>.spec /tmp/out
 
 ## Licensing
 
-Each packaged program keeps its upstream license, shown in the tables above.
-Proprietary software is subject to the terms of its vendor.
+The spec files, scripts and workflows in this repository are released under the
+[MIT License](LICENSE).
+
+That does not cover third party material: each packaged program keeps its
+upstream license, shown in the tables above, and proprietary software is subject
+to the terms of its vendor. The same applies to third party files kept in this
+repository, such as patches, source archives and signatures.
