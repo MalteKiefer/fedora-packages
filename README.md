@@ -41,6 +41,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 | Package | Description | License |
 |---|---|---|
 | [`chatgpt-desktop`](https://chatgpt.com/download) | ChatGPT desktop app | Proprietary |
+| [`cherry-studio`](https://cherry-ai.com) | Client for several AI model providers | AGPL-3.0-only |
 | [`claude-code`](https://github.com/anthropics/claude-code) | Agentic coding tool for the terminal | Proprietary |
 | [`claude-desktop`](https://claude.com/download) | Claude desktop app | Proprietary |
 | [`grok-build`](https://github.com/xai-org/grok-build) | xAI coding agent for the terminal (`grok`) | Apache-2.0 |
@@ -66,6 +67,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 
 | Package | Description | License |
 |---|---|---|
+| [`clash-verge`](https://www.clashverge.dev) | Proxy client based on Mihomo | GPL-3.0-only |
 | [`proton-authenticator`](https://proton.me/authenticator) | 2FA app with sync and backup | GPL-3.0-or-later |
 | [`proton-pass`](https://proton.me/pass) | Password manager | GPL-3.0-or-later AND MIT |
 | [`protonmail-bridge`](https://proton.me/mail/bridge) | Local IMAP and SMTP bridge for Proton Mail | GPL-3.0-or-later |
@@ -78,6 +80,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 | Package | Description | License |
 |---|---|---|
 | [`element-desktop`](https://element.io) | Matrix client | AGPL-3.0-only OR GPL-3.0-only |
+| [`ferdium`](https://ferdium.org) | Messaging services in one window | Apache-2.0 |
 | [`localsend`](https://localsend.org) | Send files over the local network (`localsend_app`) | Apache-2.0 |
 | [`mattermost-desktop`](https://mattermost.com) | Mattermost client | Apache-2.0 |
 | [`proton-meet`](https://proton.me/meet) | Video conferencing client | GPL-3.0-or-later AND MIT |
@@ -91,10 +94,16 @@ Most packages repackage the official upstream release with a pinned checksum.
 | Package | Description | License |
 |---|---|---|
 | [`aeri`](https://aerimusic.app) | YouTube Music client (`ytm-rs`) | GPL-3.0-only |
+| [`anytype`](https://anytype.io) | Local-first knowledge base | Any Source Available 1.0 |
+| [`bruno`](https://www.usebruno.com) | API client | MIT |
+| [`drawio`](https://www.drawio.com) | Diagram editor | GPL-3.0-only |
 | [`flutter`](https://flutter.dev) | Flutter SDK including Dart | BSD-3-Clause |
 | [`gopeed`](https://gopeed.com) | Download manager | GPL-3.0-only |
+| [`heroic`](https://heroicgameslauncher.com) | Launcher for Epic, GOG and Amazon games | GPL-3.0-only |
 | [`jdownloader2`](https://jdownloader.org) | Download manager | GPL-3.0-or-later AND Proprietary |
 | [`obsidian`](https://obsidian.md) | Markdown knowledge base | Proprietary |
+| [`super-productivity`](https://super-productivity.com) | To-do list and time tracker (`superproductivity`) | MIT |
+| [`youtube-music`](https://github.com/pear-devs/pear-desktop) | Pear Desktop, a YouTube Music client | MIT |
 | [`zen-browser`](https://zen-browser.app) | Firefox based web browser | MPL-2.0 |
 
 ### Printer drivers
