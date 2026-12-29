@@ -37,12 +37,38 @@ def vkey(v):
 
 
 def github_latest(repo):
+    return github_release(repo)["tag_name"].lstrip("v")
+
+
+def github_release(repo):
     headers = {"Accept": "application/vnd.github+json"}
     if os.environ.get("GH_TOKEN"):
         headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
     req = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases/latest", headers=headers)
     with urllib.request.urlopen(req, timeout=60) as r:
-        return json.load(r)["tag_name"].lstrip("v")
+        return json.load(r)
+
+
+# Repacks of an upstream RPM from a GitHub release: repository, tag prefix, file name
+REPACKS = {
+    "localsend": ("localsend/localsend", "v", "LocalSend-{v}-linux-x86-64.rpm"),
+    "openidea": ("l0ng-ai/openidea", "v", "OpenIDEA-{v}-1.x86_64.rpm"),
+    "gopeed": ("GopeedLab/gopeed", "v", "Gopeed-v{v}-linux-amd64.rpm"),
+    "throne": ("throneproj/Throne", "", "Throne-{v}-fedora-amd64.rpm"),
+    "serverbox": ("lollipopkit/ServerBox", "v", "ServerBox_v{v}_x86_64.rpm"),
+    "kelivo": ("Chevey339/kelivo", "v", "Kelivo_linux_{v}%2B{build}.rpm"),
+    "teledrive": ("Mahmud0808/TeleDrive", "v", "teledrive-{v}.x86_64.rpm"),
+}
+
+
+def kelivo():
+    # The file name carries a build number besides the version
+    release = github_release("Chevey339/kelivo")
+    for asset in release["assets"]:
+        m = re.fullmatch(r"Kelivo_linux_[\d.]+\+(\d+)\.rpm", asset["name"])
+        if m:
+            return release["tag_name"].lstrip("v"), m.group(1)
+    raise RuntimeError("no Kelivo RPM in the latest release")
 
 
 def apt_latest(url, package=None):
@@ -146,6 +172,13 @@ SOURCES = {
     "waveterm": lambda: (github_latest("wavetermdev/waveterm"), None),
     "tabby": lambda: (github_latest("Eugeny/tabby"), None),
     "ghostty": ghostty,
+    "localsend": lambda: (github_latest("localsend/localsend"), None),
+    "openidea": lambda: (github_latest("l0ng-ai/openidea"), None),
+    "gopeed": lambda: (github_latest("GopeedLab/gopeed"), None),
+    "throne": lambda: (github_latest("throneproj/Throne"), None),
+    "serverbox": lambda: (github_latest("lollipopkit/ServerBox"), None),
+    "teledrive": lambda: (github_latest("Mahmud0808/TeleDrive"), None),
+    "kelivo": kelivo,
     "grok-build": lambda: (get("https://x.ai/cli/stable").decode().strip(), None),
     "orca-ide": lambda: (github_latest("stablyai/orca"), None),
     "aeri": lambda: (github_latest("grapedjuice/aeri"), None),
@@ -285,6 +318,15 @@ def apply(name, new, extra):
         text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/stablyai/orca/v{new}/LICENSE"))
     elif name == "grok-build":
         text = set_checksum(text, 0, sha256(f"https://x.ai/cli/grok-{new}-linux-x86_64.zst"))
+    elif name in REPACKS:
+        repo, prefix, asset = REPACKS[name]
+        if name == "kelivo":
+            text = re.sub(r"(%global\s+build\s+)\d+", rf"\g<1>{extra}", text)
+        url = f"https://github.com/{repo}/releases/download/{prefix}{new}/{asset.format(v=new, build=extra)}"
+        text = set_checksum(text, 0, sha256(url))
+        # ServerBox ships its license inside the RPM
+        if name != "serverbox":
+            text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/{repo}/{prefix}{new}/LICENSE"))
     elif name == "tabby":
         text = set_checksum(text, 0, sha256(f"https://github.com/Eugeny/tabby/releases/download/v{new}/tabby-{new}-linux-x64.rpm"))
         text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/Eugeny/tabby/v{new}/LICENSE"))
