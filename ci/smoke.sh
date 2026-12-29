@@ -64,6 +64,9 @@ case ${pkg} in
   chatgpt-desktop)        gui chatgpt --no-sandbox ;;
   proton-authenticator)   gui proton-authenticator ;;
   handy)                  gui handy ;;
+  veracrypt)              veracrypt --text --test </dev/null   # cipher self tests
+                          gui veracrypt ;;
+  veracrypt-console)      veracrypt --text --test </dev/null ;;
   proton-pass)            gui proton-pass --no-sandbox ;;
   lumo)                   gui lumo-desktop ;;
   proton-meet)            gui proton-meet --no-sandbox ;;
