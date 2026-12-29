@@ -10,11 +10,13 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 missing=$(rpm -ql "${pkg}" | while read -r f; do
   [ -f "$f" ] && [ ! -L "$f" ] && [ "$(head -c4 "$f" | tail -c3 | tr -d '\0')" = ELF ] || continue
   case $f in *libqt[56]_shim.so|*/prebuilds/darwin*|*/prebuilds/win32*|*/prebuilds/linux-arm*|*musl*) continue ;;
+    # Android bridge of Flutter apps and the private Java runtime of TeleDrive
+    */libdartjni.so|/opt/teledrive/lib/runtime/*) continue ;;
     # Unused parts of the Qt bundle of Bridge
     /usr/lib/protonmail/bridge/qml/*) continue ;;
     */bridge/plugins/designer/*|*/bridge/plugins/egldeviceintegrations/*|*/bridge/plugins/help/*|*/bridge/plugins/position/*|*/bridge/plugins/qmllint/*|*/bridge/plugins/qmlls/*|*/bridge/plugins/sqldrivers/*|*/bridge/plugins/webview/*) continue ;;
   esac
-  LD_LIBRARY_PATH=$(dirname "$f"):/opt/Obsidian:/opt/zen:/usr/share/rustdesk/lib:/usr/lib/protonmail/bridge/lib:/opt/Wave:/opt/Tabby ldd "$f" 2>/dev/null | awk -v f="$f" '/not found/ {print f": "$1}'
+  LD_LIBRARY_PATH=$(dirname "$f"):/opt/Obsidian:/opt/zen:/usr/share/rustdesk/lib:/usr/lib/protonmail/bridge/lib:/opt/Wave:/opt/Tabby:/opt/Throne/usr/lib:/opt/gopeed/lib:/opt/kelivo/lib:/opt/serverbox/lib:/usr/share/localsend_app/lib ldd "$f" 2>/dev/null | awk -v f="$f" '/not found/ {print f": "$1}'
 done)
 [ -z "${missing}" ] || fail "missing libraries: ${missing}"
 

@@ -8,19 +8,20 @@ if [ -n "${MANUAL_SPECS:-}" ]; then
   specs=$(printf '%s\n' ${MANUAL_SPECS})
 elif [ -n "${BASE_SHA:-}" ]; then
   changed=$(git diff --name-only "${BASE_SHA}...HEAD")
-  # Changes to the shared build or test tooling affect every package
-  if grep -qE '^(ci/(build|smoke|select)\.sh|\.copr/Makefile|\.github/workflows/(pr-build|build-fedora)\.yml)$' <<< "${changed}"; then
+  specs=$(grep -E '^[^/]+\.spec$' <<< "${changed}" || true)
+  # A changed test builds its own package
+  specs+=$'\n'$(sed -nE 's|^ci/tests/([^/]+)\.sh$|\1.spec|p' <<< "${changed}")
+  for file in $(grep -E '^[^/]+\.(patch|sig|tar\.gz)$' <<< "${changed}" || true); do
+    name=${file%.patch}
+    specs+=$'\n'$(grep -lF "${name}" *.spec || true)
+    [[ ${file} == *.sig ]] && specs+=$'\n'tutanota-desktop.spec
+    [[ ${file} == *.tar.gz ]] && specs+=$'\n'epson-inkjet-printer-escpr2.spec
+  done
+  # Shared tooling: a pull request without any package tests all of them, one with
+  # packages only tests those. The weekly run covers the rest.
+  if [ -z "${specs//[[:space:]]/}" ] &&
+     grep -qE '^(ci/(build|smoke|select)\.sh|\.copr/Makefile|\.github/workflows/(pr-build|build-fedora)\.yml)$' <<< "${changed}"; then
     specs=$(ls *.spec)
-  else
-    specs=$(grep -E '^[^/]+\.spec$' <<< "${changed}" || true)
-    # A changed test builds its own package
-    specs+=$'\n'$(sed -nE 's|^ci/tests/([^/]+)\.sh$|\1.spec|p' <<< "${changed}")
-    for file in $(grep -E '^[^/]+\.(patch|sig|tar\.gz)$' <<< "${changed}" || true); do
-      name=${file%.patch}
-      specs+=$'\n'$(grep -lF "${name}" *.spec || true)
-      [[ ${file} == *.sig ]] && specs+=$'\n'tutanota-desktop.spec
-      [[ ${file} == *.tar.gz ]] && specs+=$'\n'epson-inkjet-printer-escpr2.spec
-    done
   fi
 else
   specs=$(ls *.spec)

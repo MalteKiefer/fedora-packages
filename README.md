@@ -45,7 +45,9 @@ Most packages repackage the official upstream release with a pinned checksum.
 | [`claude-desktop`](https://claude.com/download) | Claude desktop app | Proprietary |
 | [`grok-build`](https://github.com/xai-org/grok-build) | xAI coding agent for the terminal (`grok`) | Apache-2.0 |
 | [`handy`](https://handy.computer) | Offline speech to text | MIT |
+| [`kelivo`](https://github.com/Chevey339/kelivo) | LLM chat client | AGPL-3.0-only |
 | [`lumo`](https://lumo.proton.me) | Desktop client for Proton's AI assistant | GPL-3.0-only |
+| [`openidea`](https://github.com/l0ng-ai/openidea) | IDE for running several coding agents in parallel | Apache-2.0 |
 | [`orca-ide`](https://orca.dev) | IDE for running several coding agents in parallel | MIT |
 
 ### Terminals and shell
@@ -76,9 +78,13 @@ Most packages repackage the official upstream release with a pinned checksum.
 | Package | Description | License |
 |---|---|---|
 | [`element-desktop`](https://element.io) | Matrix client | AGPL-3.0-only OR GPL-3.0-only |
+| [`localsend`](https://localsend.org) | Send files over the local network (`localsend_app`) | Apache-2.0 |
 | [`mattermost-desktop`](https://mattermost.com) | Mattermost client | Apache-2.0 |
 | [`proton-meet`](https://proton.me/meet) | Video conferencing client | GPL-3.0-or-later AND MIT |
 | [`rustdesk`](https://rustdesk.com) | Remote desktop client and server | AGPL-3.0-only |
+| [`serverbox`](https://github.com/lollipopkit/ServerBox) | Server monitoring with SSH and SFTP | AGPL-3.0-only |
+| [`teledrive`](https://github.com/Mahmud0808/TeleDrive) | Telegram channel as cloud drive | Apache-2.0 |
+| [`throne`](https://throneproj.github.io) | Proxy configuration manager (sing-box) | GPL-3.0-or-later |
 
 ### Desktop and development
 
@@ -86,6 +92,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 |---|---|---|
 | [`aeri`](https://aerimusic.app) | YouTube Music client (`ytm-rs`) | GPL-3.0-only |
 | [`flutter`](https://flutter.dev) | Flutter SDK including Dart | BSD-3-Clause |
+| [`gopeed`](https://gopeed.com) | Download manager | GPL-3.0-only |
 | [`jdownloader2`](https://jdownloader.org) | Download manager | GPL-3.0-or-later AND Proprietary |
 | [`obsidian`](https://obsidian.md) | Markdown knowledge base | Proprietary |
 | [`zen-browser`](https://zen-browser.app) | Firefox based web browser | MPL-2.0 |
@@ -107,6 +114,9 @@ Most packages repackage the official upstream release with a pinned checksum.
 ```bash
 sudo usermod -aG flutter "$USER"
 ```
+
+**throne.** For headless use a service and a web interface are included
+(`throne.service`, `throne-web.service`). Neither is enabled by default.
 
 **rustdesk.** Unattended access needs the service:
 
