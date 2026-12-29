@@ -1,6 +1,9 @@
 name: Build and test packages
 
 on:
+  # Weekly full run: catches packages broken by Fedora updates
+  schedule:
+    - cron: '41 3 * * 0'
   pull_request:
     paths:
       - '*.spec'
@@ -10,6 +13,7 @@ on:
       - '.copr/**'
       - 'ci/**'
       - '.github/workflows/pr-build.yml'
+      - '.github/workflows/build-fedora.yml'
   workflow_dispatch:
     inputs:
       specs:
@@ -40,33 +44,16 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: echo "specs=$(ci/select.sh)" >> "${GITHUB_OUTPUT}"
 
+  # One matrix per Fedora release: a single matrix is limited to 256 jobs
   build:
     needs: select
     if: needs.select.outputs.specs != '[]'
-    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         fedora: [43, 44, 45]
-        spec: ${{ fromJSON(needs.select.outputs.specs) }}
-    name: ${{ matrix.spec }} (Fedora ${{ matrix.fedora }})
-    container:
-      image: fedora:${{ matrix.fedora }}
-      options: --user 0
-    steps:
-      - name: Install tools
-        run: dnf -y install git rpm-build rpmdevtools make curl which findutils 'dnf5-command(builddep)'
-
-      - uses: actions/checkout@v4
-
-      - name: Build
-        env:
-          SPEC: ${{ matrix.spec }}
-        run: ci/build.sh "${SPEC}" /tmp/out
-
-      - name: Install and test
-        env:
-          SPEC: ${{ matrix.spec }}
-        run: |
-          dnf -y install /tmp/out/rpms/*/*.rpm
-          ci/smoke.sh "${SPEC%.spec}"
+    name: Fedora ${{ matrix.fedora }}
+    uses: ./.github/workflows/build-fedora.yml
+    with:
+      fedora: ${{ matrix.fedora }}
+      specs: ${{ needs.select.outputs.specs }}

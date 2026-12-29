@@ -1,6 +1,7 @@
 #!/bin/bash
 # Test an installed package in a disposable Fedora container, as root.
 # Usage: smoke.sh PACKAGE
+# The test of each package lives in ci/tests/PACKAGE.sh and uses the helpers below.
 set -euo pipefail
 pkg=$1
 fail() { echo "FAIL: $*" >&2; exit 1; }
@@ -46,45 +47,8 @@ print_test() {
 
 ppd_of() { rpm -ql "${pkg}" | grep -E "$1" | sed -n 1p; }
 
-flutter_test() {
-  useradd -m member; useradd -m outsider; usermod -aG flutter member
-  runuser -l member -c 'flutter --version && dart --version && flutter create --platforms=linux app && cd app && flutter build linux'
-  if runuser -l outsider -c 'flutter --version'; then fail "non-member can run flutter"; fi
-  [ -z "$(find /usr/lib64/flutter -perm -o+w ! -type l)" ] || fail "world-writable files in the SDK"
-}
-
-case ${pkg} in
-  claude-code)            claude --version ;;
-  starship)               starship --version && starship prompt --path /tmp >/dev/null ;;
-  yazi)                   yazi --version && ya --version ;;
-  flutter)                flutter_test ;;
-  obsidian)               gui obsidian --no-sandbox ;;
-  tutanota-desktop)       gui tutanota-desktop --no-sandbox ;;
-  claude-desktop)         gui claude-desktop --no-sandbox ;;
-  chatgpt-desktop)        gui chatgpt --no-sandbox ;;
-  proton-authenticator)   gui proton-authenticator ;;
-  handy)                  gui handy ;;
-  veracrypt)              veracrypt --text --test </dev/null   # cipher self tests
-                          gui veracrypt ;;
-  veracrypt-console)      veracrypt --text --test </dev/null ;;
-  proton-pass)            gui proton-pass --no-sandbox ;;
-  lumo)                   gui lumo-desktop ;;
-  proton-meet)            gui proton-meet --no-sandbox ;;
-  protonmail-bridge)      gui protonmail-bridge ;;
-  element-desktop)        gui element-desktop --no-sandbox ;;
-  rustdesk)               gui rustdesk
-                          [ -f /usr/lib/systemd/system/rustdesk.service ] || fail "unit missing" ;;
-  zen-browser)            gui zen-browser ;;
-  rio)                    rio --version ;;
-  waveterm)               gui waveterm --no-sandbox ;;
-  tabby)                  gui tabby --no-sandbox ;;
-  mattermost-desktop)     gui mattermost-desktop --no-sandbox ;;
-  ghostty)                ghostty --version ;;
-  jdownloader2)           getent passwd jdownloader >/dev/null || fail "service user missing"
-                          [ -f /usr/lib/systemd/system/jdownloader.service ] || fail "unit missing" ;;
-  brother-*)              print_test "$(ppd_of '/cups/model/.*\.ppd$')" ;;
-  epson-inkjet-printer-escpr)  print_test "$(ppd_of 'L375_Series.*\.ppd')" ;;
-  epson-inkjet-printer-escpr2) print_test "$(ppd_of 'EC-4020_Series.*\.ppd')" ;;
-  *)                      fail "no smoke test for ${pkg}, add one to ci/smoke.sh" ;;
-esac
+test_file=$(dirname "$0")/tests/${pkg}.sh
+[ -f "${test_file}" ] || fail "no smoke test for ${pkg}, add ci/tests/${pkg}.sh"
+# shellcheck source=/dev/null
+. "${test_file}"
 echo "OK: ${pkg}"
