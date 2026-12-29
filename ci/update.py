@@ -146,6 +146,7 @@ SOURCES = {
     "waveterm": lambda: (github_latest("wavetermdev/waveterm"), None),
     "tabby": lambda: (github_latest("Eugeny/tabby"), None),
     "ghostty": ghostty,
+    "orca-ide": lambda: (github_latest("stablyai/orca"), None),
     "aeri": lambda: (github_latest("grapedjuice/aeri"), None),
     "motty": lambda: (github_latest("t8y2/motty"), None),
     "veracrypt": veracrypt,
@@ -278,6 +279,9 @@ def apply(name, new, extra):
     elif name == "motty":
         text = set_checksum(text, 0, sha256(f"https://github.com/t8y2/motty/releases/download/v{new}/motty-{new}-1.x86_64.rpm"))
         text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/t8y2/motty/v{new}/LICENSE"))
+    elif name == "orca-ide":
+        text = set_checksum(text, 0, sha256(f"https://github.com/stablyai/orca/releases/download/v{new}/orca-ide-{new}.x86_64.rpm"))
+        text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/stablyai/orca/v{new}/LICENSE"))
     elif name == "tabby":
         text = set_checksum(text, 0, sha256(f"https://github.com/Eugeny/tabby/releases/download/v{new}/tabby-{new}-linux-x64.rpm"))
         text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/Eugeny/tabby/v{new}/LICENSE"))
