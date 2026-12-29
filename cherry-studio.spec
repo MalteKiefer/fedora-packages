@@ -34,6 +34,9 @@ Requires:       gtk3
 Requires:       hicolor-icon-theme
 # The text selection module of the app reads input devices
 Requires:       libevdev
+# The bundled sandbox SDK links OpenSSL 3, not installed by default on Fedora 45
+Requires:       libcrypto.so.3()(64bit)
+Requires:       libssl.so.3()(64bit)
 Requires:       libdrm
 Requires:       libnotify
 Requires:       libsecret
