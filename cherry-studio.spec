@@ -32,6 +32,8 @@ Requires:       expat
 Requires:       glib2
 Requires:       gtk3
 Requires:       hicolor-icon-theme
+# The text selection module of the app reads input devices
+Requires:       libevdev
 Requires:       libdrm
 Requires:       libnotify
 Requires:       libsecret
