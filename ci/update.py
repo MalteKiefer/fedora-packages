@@ -64,6 +64,17 @@ def escpr():
     return max((v["version"].split("-")[0] for v in data["versions"]), key=vkey), None
 
 
+def brother(model):
+    text = get(f"https://download.brother.com/pub/com/linux/linux/infs/{model}").decode()
+    return re.search(r"^PRN_DRV_DEB=\w+-([\d.]+)-(\d+)\.i386\.deb", text, re.M).groups()
+
+
+def lumo():
+    # Lumo has no releases or tags, the version is only in the source tree
+    url = "https://raw.githubusercontent.com/ProtonLumo/lumo-desktop/master/package.json"
+    return json.loads(get(url))["version"], None
+
+
 # Each source returns the latest upstream version and, if needed, extra data.
 def claude_code():
     return get("https://downloads.claude.ai/claude-code-releases/latest").decode().strip(), None
@@ -124,8 +135,9 @@ SOURCES = {
     "proton-pass": lambda: proton("PassDesktop/linux/x64"),
     "proton-meet": lambda: proton("meet/linux"),
     "protonmail-bridge": lambda: (github_latest("ProtonMail/proton-bridge"), None),
-    # Proton publishes no version feed for Lumo, the AUR package tracks it
-    "lumo": lambda: (aur_version("lumo-bin"), None),
+    "lumo": lumo,
+    "brother-mfc-l3750cdw": lambda: brother("MFCL3750CDW"),
+    "brother-mfc-l3770cdw": lambda: brother("MFCL3770CDW"),
     "rio": lambda: (github_latest("raphamorim/rio"), None),
     "waveterm": lambda: (github_latest("wavetermdev/waveterm"), None),
     "tabby": lambda: (github_latest("Eugeny/tabby"), None),
@@ -136,7 +148,7 @@ SOURCES = {
     "epson-inkjet-printer-escpr": escpr,
 }
 # Vendor drivers whose source cannot be fetched by a runner: report only
-MANUAL = ["brother-mfc-l3750cdw", "brother-mfc-l3770cdw", "epson-inkjet-printer-escpr2"]
+MANUAL = ["epson-inkjet-printer-escpr2"]
 
 
 def spec_version(text, name):
@@ -208,6 +220,13 @@ def apply(name, new, extra):
         text = set_checksum(text, 0, manifest["platforms"]["linux-x64"]["checksum"])
     elif name in ("claude-desktop", "chatgpt-desktop"):
         text = set_checksum(text, 0, extra)
+    elif name.startswith("brother-"):
+        # extra is Brother's package revision in the file name
+        text, n = re.subn(r"(?m)^(Source0:\s+(\S+-%\{version\}-))\d+(\.i386\.deb)$", rf"\g<1>{extra}\g<3>", text)
+        url = re.search(r"(?m)^Source0:\s+(\S+)", text).group(1).replace("%{version}", new)
+        if n != 1:
+            raise RuntimeError("Source0 line not found")
+        text = set_checksum(text, 0, sha256(url))
     elif name == "epson-inkjet-printer-escpr":
         url = f"https://deb.debian.org/debian/pool/main/e/{name}/{name}_{new}.orig.tar.gz"
         text = set_checksum(text, 0, sha256(url))
