@@ -13,7 +13,7 @@ Summary:        LPR and CUPS drivers for the Brother MFC-L3750CDW
 License:        GPL-2.0-or-later AND Brother-EULA
 URL:            https://support.brother.com/g/s/id/linux/en/index.html
 
-Source0:        https://download.brother.com/welcome/dlf103934/mfcl3750cdwpdrv-1.0.2-0.i386.deb
+Source0:        https://download.brother.com/welcome/dlf103934/mfcl3750cdwpdrv-%{version}-0.i386.deb
 
 ExclusiveArch:  x86_64
 
@@ -42,6 +42,7 @@ CUPS filter symlink to /usr/lib/cups/filter. It does not auto-add a
 printer queue — run `lpadmin` or use the CUPS web UI after install.
 
 %prep
+echo '3a0d5f09a265208fdd1b8266ef36286ec294c7a4befa327be81141efabe8590b  %{SOURCE0}' | sha256sum -c -
 cp -f %{SOURCE0} %{name}.deb
 ar x %{name}.deb
 tar -xf data.tar.gz
