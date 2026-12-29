@@ -142,6 +142,7 @@ SOURCES = {
     "waveterm": lambda: (github_latest("wavetermdev/waveterm"), None),
     "tabby": lambda: (github_latest("Eugeny/tabby"), None),
     "ghostty": ghostty,
+    "veracrypt": lambda: (github_latest("veracrypt/VeraCrypt").removeprefix("VeraCrypt_"), None),
     "mattermost-desktop": lambda: (github_latest("mattermost/desktop"), None),
     "tutanota-desktop": tutanota,
     "flutter": flutter,
@@ -261,6 +262,10 @@ def apply(name, new, extra):
         text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/wavetermdev/waveterm/v{new}/LICENSE"))
     elif name == "mattermost-desktop":
         text = set_checksum(text, 0, sha256(f"https://releases.mattermost.com/desktop/{new}/mattermost-desktop-{new}-linux-x86_64.rpm"))
+    elif name == "veracrypt":
+        base = f"https://github.com/veracrypt/VeraCrypt/releases/download/VeraCrypt_{new}/veracrypt-{new}"
+        text = set_checksum(text, 0, sha256(f"{base}-Fedora-43-x86_64.rpm"))
+        text = set_checksum(text, 1, sha256(f"{base}-Fedora-44-x86_64.rpm"))
     elif name == "tabby":
         text = set_checksum(text, 0, sha256(f"https://github.com/Eugeny/tabby/releases/download/v{new}/tabby-{new}-linux-x64.rpm"))
         text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/Eugeny/tabby/v{new}/LICENSE"))
