@@ -1,0 +1,158 @@
+# fedora-packages
+
+[![COPR build](https://github.com/MalteKiefer/fedora-packages/actions/workflows/copr-build.yml/badge.svg)](https://github.com/MalteKiefer/fedora-packages/actions/workflows/copr-build.yml)
+[![Update check](https://github.com/MalteKiefer/fedora-packages/actions/workflows/update-check.yml/badge.svg)](https://github.com/MalteKiefer/fedora-packages/actions/workflows/update-check.yml)
+[![COPR](https://img.shields.io/badge/COPR-maltekiefer%2Ffedora--extras-294172)](https://copr.fedorainfracloud.org/coprs/maltekiefer/fedora-extras/)
+
+RPM spec files for software that is not in the Fedora or RPM Fusion repositories,
+or not packaged there in this form. The packages are built in the COPR project
+[`maltekiefer/fedora-extras`](https://copr.fedorainfracloud.org/coprs/maltekiefer/fedora-extras/).
+
+This is a personal packaging project. It is not affiliated with or endorsed by
+Fedora or by any of the software vendors.
+
+## Installation
+
+```bash
+sudo dnf copr enable maltekiefer/fedora-extras
+```
+
+```bash
+sudo dnf install <package>
+```
+
+Updates arrive with `sudo dnf upgrade`. To remove the repository again:
+
+```bash
+sudo dnf copr remove maltekiefer/fedora-extras
+```
+
+## Supported systems
+
+Fedora 43, 44, 45 and Rawhide. Most packages are `x86_64` only. The Epson drivers
+also build for `aarch64`, and `jdownloader2` is `noarch`.
+
+## Packages
+
+Most packages repackage the official upstream release with a pinned checksum.
+
+### AI tools
+
+| Package | Description | License |
+|---|---|---|
+| [`chatgpt-desktop`](https://chatgpt.com/download) | ChatGPT desktop app | Proprietary |
+| [`claude-code`](https://github.com/anthropics/claude-code) | Agentic coding tool for the terminal | Proprietary |
+| [`claude-desktop`](https://claude.com/download) | Claude desktop app | Proprietary |
+| [`grok-build`](https://github.com/xai-org/grok-build) | xAI coding agent for the terminal (`grok`) | Apache-2.0 |
+| [`handy`](https://handy.computer) | Offline speech to text | MIT |
+| [`lumo`](https://lumo.proton.me) | Desktop client for Proton's AI assistant | GPL-3.0-only |
+| [`orca-ide`](https://orca.dev) | IDE for running several coding agents in parallel | MIT |
+
+### Terminals and shell
+
+| Package | Description | License |
+|---|---|---|
+| [`ghostty`](https://ghostty.org) | Fast terminal emulator with native UI | MIT |
+| [`motty`](https://motty.page) | SSH, SFTP, VNC and RDP client | Apache-2.0 |
+| [`rio`](https://rioterm.com) | Hardware accelerated terminal emulator | MIT |
+| [`starship`](https://starship.rs) | Cross shell prompt | ISC |
+| [`tabby`](https://tabby.sh) | Terminal with SSH and serial client | MIT |
+| [`waveterm`](https://waveterm.dev) | Terminal with inline previews and editor | Apache-2.0 |
+| [`yazi`](https://github.com/sxyazi/yazi) | Terminal file manager | MIT |
+
+### Privacy and security
+
+| Package | Description | License |
+|---|---|---|
+| [`proton-authenticator`](https://proton.me/authenticator) | 2FA app with sync and backup | GPL-3.0-or-later |
+| [`proton-pass`](https://proton.me/pass) | Password manager | GPL-3.0-or-later AND MIT |
+| [`protonmail-bridge`](https://proton.me/mail/bridge) | Local IMAP and SMTP bridge for Proton Mail | GPL-3.0-or-later |
+| [`tutanota-desktop`](https://tuta.com/secure-email) | Desktop client for Tuta Mail | GPL-3.0-or-later |
+| [`veracrypt`](https://veracrypt.jp) | Disk encryption | Apache-2.0 AND TrueCrypt-3.0 |
+| [`veracrypt-console`](https://veracrypt.jp) | Disk encryption, command line only | Apache-2.0 AND TrueCrypt-3.0 |
+
+### Communication and remote access
+
+| Package | Description | License |
+|---|---|---|
+| [`element-desktop`](https://element.io) | Matrix client | AGPL-3.0-only OR GPL-3.0-only |
+| [`mattermost-desktop`](https://mattermost.com) | Mattermost client | Apache-2.0 |
+| [`proton-meet`](https://proton.me/meet) | Video conferencing client | GPL-3.0-or-later AND MIT |
+| [`rustdesk`](https://rustdesk.com) | Remote desktop client and server | AGPL-3.0-only |
+
+### Desktop and development
+
+| Package | Description | License |
+|---|---|---|
+| [`aeri`](https://aerimusic.app) | YouTube Music client (`ytm-rs`) | GPL-3.0-only |
+| [`flutter`](https://flutter.dev) | Flutter SDK including Dart | BSD-3-Clause |
+| [`jdownloader2`](https://jdownloader.org) | Download manager | GPL-3.0-or-later AND Proprietary |
+| [`obsidian`](https://obsidian.md) | Markdown knowledge base | Proprietary |
+| [`zen-browser`](https://zen-browser.app) | Firefox based web browser | MPL-2.0 |
+
+### Printer drivers
+
+| Package | Description | License |
+|---|---|---|
+| [`brother-mfc-l3750cdw`](https://support.brother.com/g/s/id/linux/en/index.html) | LPR and CUPS driver for the MFC-L3750CDW | GPL-2.0-or-later AND Brother EULA |
+| [`brother-mfc-l3770cdw`](https://support.brother.com/g/s/id/linux/en/index.html) | LPR and CUPS driver for the MFC-L3770CDW | GPL-2.0-or-later AND Brother EULA |
+| [`epson-inkjet-printer-escpr`](http://support.epson.net/linux/Printer/LSB_distribution_pages/en/escpr.php) | Epson ESC/P-R driver | GPL-2.0-or-later |
+| [`epson-inkjet-printer-escpr2`](https://support.epson.net/linux/Printer/LSB_distribution_pages/en/escpr2.php) | Epson ESC/P-R 2 driver | LGPL-2.0-or-later |
+
+## Package notes
+
+**flutter.** Flutter writes into its SDK while it runs, so only members of the
+`flutter` group can use it. Log in again after adding yourself:
+
+```bash
+sudo usermod -aG flutter "$USER"
+```
+
+**rustdesk.** Unattended access needs the service:
+
+```bash
+sudo systemctl enable --now rustdesk
+```
+
+**jdownloader2.** A systemd unit for headless use is included
+(`jdownloader.service`). JDownloader updates itself in `/opt/JDownloader`.
+
+**veracrypt and veracrypt-console.** Install one of the two, they conflict.
+
+**Command names.** `aeri` installs `ytm-rs`, `grok-build` installs `grok`.
+`orca-ide` is named like upstream, because `orca` is the screen reader in Fedora.
+
+**Updaters.** Updates come through `dnf`. The built-in updaters of `claude-code`
+and `grok-build` are disabled.
+
+## Automation
+
+| Workflow | Runs | Purpose |
+|---|---|---|
+| [`pr-build.yml`](.github/workflows/pr-build.yml) | pull requests, weekly | Builds, installs and tests the affected packages on Fedora 43, 44 and 45. The weekly run covers all packages. |
+| [`copr-build.yml`](.github/workflows/copr-build.yml) | push to `main` | Submits changed specs to COPR. |
+| [`update-check.yml`](.github/workflows/update-check.yml) | every 6 hours | Looks for new upstream releases and opens one pull request per new version. |
+
+`epson-inkjet-printer-escpr2` cannot be checked automatically and is updated by hand.
+
+## Contributing
+
+Issues and pull requests are welcome.
+
+A new package needs:
+
+1. `<name>.spec` in the repository root.
+2. A smoke test in `ci/tests/<name>.sh`. Graphical apps use `gui <command>`.
+3. An entry in [`ci/update.py`](ci/update.py) so new versions are detected.
+
+To build a package like the CI does, run this as root in a disposable Fedora
+container with `make`, `rpm-build`, `rpmdevtools` and `dnf5-plugins` installed:
+
+```bash
+ci/build.sh <name>.spec /tmp/out
+```
+
+## Licensing
+
+Each packaged program keeps its upstream license, shown in the tables above.
+Proprietary software is subject to the terms of its vendor.
