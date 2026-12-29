@@ -37,6 +37,7 @@ Requires:       mesa-libgbm
 Requires:       nss
 Requires:       python3
 Requires:       python3-gobject
+Requires:       vulkan-loader
 Requires:       xclip
 Requires:       xdg-utils
 Requires:       xdotool

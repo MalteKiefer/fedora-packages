@@ -21,6 +21,18 @@ BuildRequires:  rpm
 
 Requires:       gstreamer1-plugins-good
 Requires:       hicolor-icon-theme
+# Loaded at runtime, same list as in the upstream RPM
+Requires:       libEGL.so.1()(64bit)
+Requires:       libasound.so.2()(64bit)
+Requires:       libdbus-1.so.3()(64bit)
+Requires:       libgtk-3.so.0()(64bit)
+Requires:       libjavascriptcoregtk-4.1.so.0()(64bit)
+Requires:       libsoup-3.0.so.0()(64bit)
+Requires:       libwayland-client.so.0()(64bit)
+Requires:       libwayland-egl.so.1()(64bit)
+Requires:       libwebkit2gtk-4.1.so.0()(64bit)
+Requires:       libxkbcommon-x11.so.0()(64bit)
+Requires:       libxkbcommon.so.0()(64bit)
 # Former name, still used by the command and the files
 Provides:       ytm-rs = %{version}-%{release}
 Conflicts:      ytm-rs
