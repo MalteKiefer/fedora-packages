@@ -9,7 +9,7 @@
 %global         __requires_exclude ^(libgsttauriasset|libjvm)\.so
 
 Name:           openidea
-Version:        0.1.63
+Version:        0.1.64
 Release:        1%{?dist}
 Summary:        IDE for running several coding agents in parallel
 License:        Apache-2.0
@@ -33,7 +33,7 @@ OpenIDEA is an IDE with a workspace for coding agents, repackaged from the
 upstream RPM.
 
 %prep
-echo '811847572479ccb2f51f70492576dfda18d9a087c661b6d53843fc5721635d18  %{SOURCE0}' | sha256sum -c -
+echo '135cf95bfc0d13a0b6b0449dc7f7650af08dab7e31de3dfbd3e38f6c89418c80  %{SOURCE0}' | sha256sum -c -
 echo 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  %{SOURCE1}' | sha256sum -c -
 rm -rf root payload.tar
 mkdir root
@@ -68,5 +68,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Tue Dec 29 2026 Malte Kiefer - 0.1.64-1
+- Update to 0.1.64
+
 * Tue Dec 29 2026 Malte Kiefer - 0.1.63-1
 - Initial packaging
