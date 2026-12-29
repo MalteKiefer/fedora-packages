@@ -7,7 +7,7 @@
 # Bundled libraries are private: do not provide them, do not require them
 %global         __provides_exclude_from ^/opt/kelivo/.*$
 %global         __requires_exclude ^(libapp|libaudioplayers_linux_plugin|libbitsdojo_window_linux_plugin|libdartjni|libdesktop_drop_plugin|libdynamic_color_plugin|libfile_selector_linux_plugin|libflutter_linux_gtk|libflutter_secure_storage_linux_plugin|libhotkey_manager_linux_plugin|libirondash_engine_context_plugin|libjvm|libonnxruntime|librecord_linux_plugin|librestart_app_plugin|libscreen_retriever_linux_plugin|libsherpa-onnx-c-api|libsodium|libsqlite3|libsuper_native_extensions|libsuper_native_extensions_plugin|libtray_manager_plugin|liburl_launcher_linux_plugin|libwindow_manager_plugin|libworkspace_file)\.so
-%global         build 96
+%global         upstream_build 96
 
 Name:           kelivo
 Version:        1.3.11
@@ -16,7 +16,7 @@ Summary:        LLM chat client
 License:        AGPL-3.0-only
 URL:            https://github.com/Chevey339/kelivo
 
-Source0:        https://github.com/Chevey339/kelivo/releases/download/v%{version}/Kelivo_linux_%{version}%%2B%{build}.rpm#/%{name}-%{version}.rpm
+Source0:        https://github.com/Chevey339/kelivo/releases/download/v%{version}/Kelivo_linux_%{version}%%2B%{upstream_build}.rpm#/%{name}-%{version}.rpm
 Source1:        https://raw.githubusercontent.com/Chevey339/kelivo/v%{version}/LICENSE#/%{name}-%{version}.LICENSE
 
 ExclusiveArch:  x86_64
@@ -25,6 +25,8 @@ BuildRequires:  rpm
 BuildRequires:  tar
 
 Requires:       hicolor-icon-theme
+# Flutter loads OpenGL ES at runtime
+Requires:       libGLESv2.so.2()(64bit)
 Requires:       /usr/bin/ffmpeg
 Requires:       gstreamer1-plugins-base
 Requires:       mesa-libGLU

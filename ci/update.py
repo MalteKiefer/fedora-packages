@@ -321,7 +321,7 @@ def apply(name, new, extra):
     elif name in REPACKS:
         repo, prefix, asset = REPACKS[name]
         if name == "kelivo":
-            text = re.sub(r"(%global\s+build\s+)\d+", rf"\g<1>{extra}", text)
+            text = re.sub(r"(%global\s+upstream_build\s+)\d+", rf"\g<1>{extra}", text)
         url = f"https://github.com/{repo}/releases/download/{prefix}{new}/{asset.format(v=new, build=extra)}"
         text = set_checksum(text, 0, sha256(url))
         # ServerBox ships its license inside the RPM

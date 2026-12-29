@@ -24,6 +24,8 @@ BuildRequires:  rpm
 BuildRequires:  tar
 
 Requires:       hicolor-icon-theme
+# Flutter loads OpenGL ES at runtime
+Requires:       libGLESv2.so.2()(64bit)
 Requires:       libatk-1.0.so.0()(64bit)
 Requires:       libayatana-appindicator3.so.1()(64bit)
 Requires:       libayatana-ido3-0.4.so.0()(64bit)

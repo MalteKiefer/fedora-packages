@@ -24,6 +24,8 @@ BuildRequires:  rpm
 BuildRequires:  tar
 
 Requires:       hicolor-icon-theme
+# Flutter loads OpenGL ES at runtime
+Requires:       libGLESv2.so.2()(64bit)
 Requires:       libappindicator-gtk3
 Requires:       xdg-user-dirs
 Requires:       libappindicator3.so.1()(64bit)
@@ -81,7 +83,6 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_bindir}/localsend_app
 /usr/share/localsend_app
 %{_datadir}/applications/org.localsend.localsend_app.desktop
-%{_datadir}/metainfo/*
 %{_datadir}/pixmaps/localsend_app.png
 
 %changelog
