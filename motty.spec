@@ -1,0 +1,65 @@
+# Motty for Fedora (COPR), repack of the official .rpm
+
+# Prebuilt upstream binaries: no debuginfo, no stripping or shebang rewriting
+%global         debug_package %{nil}
+%global         _build_id_links none
+%global         __os_install_post %{nil}
+
+Name:           motty
+Version:        0.5.16
+Release:        1%{?dist}
+Summary:        SSH client with terminal, SFTP and port forwarding
+License:        Apache-2.0
+URL:            https://motty.page
+
+Source0:        https://github.com/t8y2/motty/releases/download/v%{version}/motty-%{version}-1.x86_64.rpm
+Source1:        https://raw.githubusercontent.com/t8y2/motty/v%{version}/LICENSE#/motty-%{version}.LICENSE
+
+ExclusiveArch:  x86_64
+
+BuildRequires:  cpio
+BuildRequires:  rpm
+
+Requires:       hicolor-icon-theme
+# Loaded at runtime, so not found by the automatic dependency generator
+Requires:       alsa-lib
+Requires:       krb5-libs
+Requires:       libXcursor
+Requires:       libxcb
+Requires:       xcb-util-cursor
+
+%description
+Motty is an SSH, SFTP, VNC and RDP client with port forwarding in one native
+window, repackaged from the upstream RPM.
+
+%prep
+echo 'db1996a0fe2d9ee6939a1be71ec38ae2fa81e597d773286b9cbc61ad593ccdde  %{SOURCE0}' | sha256sum -c -
+echo 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  %{SOURCE1}' | sha256sum -c -
+rpm2cpio %{SOURCE0} | cpio -idm --quiet
+cp %{SOURCE1} LICENSE
+
+%build
+# Prebuilt, nothing to compile.
+
+%install
+cp -a usr %{buildroot}/
+
+%post
+update-desktop-database %{_datadir}/applications &>/dev/null || :
+gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
+update-mime-database %{_datadir}/mime &>/dev/null || :
+%postun
+update-desktop-database %{_datadir}/applications &>/dev/null || :
+gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
+update-mime-database %{_datadir}/mime &>/dev/null || :
+
+%files
+%license LICENSE
+%{_bindir}/motty
+%{_datadir}/applications/dev.motty.app.desktop
+%{_datadir}/icons/hicolor/*/apps/motty.png
+%{_datadir}/mime/packages/dev.motty.app.xml
+
+%changelog
+* Tue Dec 29 2026 Malte Kiefer - 0.5.16-1
+- Initial packaging
