@@ -7,6 +7,7 @@
 """
 import base64
 import datetime
+import functools
 import hashlib
 import json
 import os
@@ -60,7 +61,7 @@ def github_api(path):
         return json.load(r)
 
 
-# Repacks of an upstream RPM from a GitHub release: repository, tag prefix, file name
+# Repacks of a file from a GitHub release: repository, tag prefix, file name
 REPACKS = {
     "localsend": ("localsend/localsend", "v", "LocalSend-{v}-linux-x86-64.rpm"),
     "openidea": ("l0ng-ai/openidea", "v", "OpenIDEA-{v}-1.x86_64.rpm"),
@@ -108,7 +109,20 @@ REPACKS = {
     "zettlr": ("Zettlr/Zettlr", "v", "Zettlr-{v}-x86_64.rpm"),
     "ipscan": ("angryip/ipscan", "", "ipscan-{v}-1.x86_64.rpm"),
     "deltachat-desktop": ("deltachat/deltachat-desktop", "v", "deltachat-desktop-{v}.x86_64.rpm"),
+    "handy": ("cjpais/Handy", "v", "Handy-{v}-1.x86_64.rpm"),
+    "rustdesk": ("rustdesk/rustdesk", "", "rustdesk-{v}-0.x86_64.rpm"),
+    "zen-browser": ("zen-browser/desktop", "", "zen.linux-x86_64.tar.xz"),
+    "starship": ("starship/starship", "v", "starship-x86_64-unknown-linux-musl.tar.gz"),
+    "protonmail-bridge": ("ProtonMail/proton-bridge", "v", "protonmail-bridge-{v}-1.x86_64.rpm"),
+    "rio": ("raphamorim/rio", "v", "rioterm-{v}-1.x86_64_wayland.rpm"),
+    "waveterm": ("wavetermdev/waveterm", "v", "waveterm-linux-x86_64-{v}.rpm"),
+    "tabby": ("Eugeny/tabby", "v", "tabby-{v}-linux-x64.rpm"),
+    "orca-ide": ("stablyai/orca", "v", "orca-ide-{v}.x86_64.rpm"),
+    "aeri": ("grapedjuice/aeri", "v", "aeri-{v}-1.x86_64.rpm"),
+    "motty": ("t8y2/motty", "v", "motty-{v}-1.x86_64.rpm"),
 }
+# No checksummed license file next to the asset in the spec
+NO_LICENSE = {"aeri", "protonmail-bridge", "serverbox"}
 
 # License file in the source repository, if it is not called LICENSE
 LICENSE_FILES = {
@@ -119,6 +133,7 @@ LICENSE_FILES = {
     "youtube-music": "license",
     "hiddify": "LICENSE.md",
     "sniffnet": "LICENSE-MIT",
+    "rustdesk": "LICENCE",
 }
 
 
@@ -211,85 +226,37 @@ def flutter():
     return r["version"], r["dart_sdk_version"].split()[0]
 
 
-SOURCES = {
+def latest(repo, prefix):
+    if prefix in ("", "v"):
+        return github_latest(repo), None
+    return github_tagged(repo, prefix), None
+
+
+# Every repack follows its GitHub releases, the rest has a source of its own
+SOURCES = {name: functools.partial(latest, repo, prefix) for name, (repo, prefix, _) in REPACKS.items()}
+SOURCES.update({
+    "kelivo": kelivo,
     "claude-code": claude_code,
-    "handy": lambda: (github_latest("cjpais/Handy"), None),
     "claude-desktop": claude_desktop,
     "chatgpt-desktop": chatgpt,
     "element-desktop": element,
-    "rustdesk": lambda: (github_latest("rustdesk/rustdesk"), None),
-    "zen-browser": lambda: (github_latest("zen-browser/desktop"), None),
-    "starship": lambda: (github_latest("starship/starship"), None),
-    "yazi": lambda: (github_latest("sxyazi/yazi"), None),
-    "obsidian": lambda: (github_latest("obsidianmd/obsidian-releases"), None),
-    "proton-authenticator": lambda: proton("authenticator/linux"),
-    "proton-pass": lambda: proton("PassDesktop/linux/x64"),
-    "proton-meet": lambda: proton("meet/linux"),
-    "protonmail-bridge": lambda: (github_latest("ProtonMail/proton-bridge"), None),
+    "yazi": functools.partial(latest, "sxyazi/yazi", "v"),
+    "obsidian": functools.partial(latest, "obsidianmd/obsidian-releases", "v"),
+    "proton-authenticator": functools.partial(proton, "authenticator/linux"),
+    "proton-pass": functools.partial(proton, "PassDesktop/linux/x64"),
+    "proton-meet": functools.partial(proton, "meet/linux"),
     "lumo": lumo,
-    "brother-mfc-l3750cdw": lambda: brother("MFCL3750CDW"),
-    "brother-mfc-l3770cdw": lambda: brother("MFCL3770CDW"),
-    "rio": lambda: (github_latest("raphamorim/rio"), None),
-    "waveterm": lambda: (github_latest("wavetermdev/waveterm"), None),
-    "tabby": lambda: (github_latest("Eugeny/tabby"), None),
+    "brother-mfc-l3750cdw": functools.partial(brother, "MFCL3750CDW"),
+    "brother-mfc-l3770cdw": functools.partial(brother, "MFCL3770CDW"),
     "ghostty": ghostty,
-    "localsend": lambda: (github_latest("localsend/localsend"), None),
-    "openidea": lambda: (github_latest("l0ng-ai/openidea"), None),
-    "gopeed": lambda: (github_latest("GopeedLab/gopeed"), None),
-    "throne": lambda: (github_latest("throneproj/Throne"), None),
-    "serverbox": lambda: (github_latest("lollipopkit/ServerBox"), None),
-    "teledrive": lambda: (github_latest("Mahmud0808/TeleDrive"), None),
-    "anytype": lambda: (github_latest("anyproto/anytype-ts"), None),
-    "bruno": lambda: (github_latest("usebruno/bruno"), None),
-    "cherry-studio": lambda: (github_latest("CherryHQ/cherry-studio"), None),
-    "clash-verge": lambda: (github_latest("clash-verge-rev/clash-verge-rev"), None),
-    "drawio": lambda: (github_latest("jgraph/drawio-desktop"), None),
-    "ferdium": lambda: (github_latest("ferdium/ferdium-app"), None),
-    "heroic": lambda: (github_latest("Heroic-Games-Launcher/HeroicGamesLauncher"), None),
-    "super-productivity": lambda: (github_latest("super-productivity/super-productivity"), None),
-    "youtube-music": lambda: (github_latest("pear-devs/pear-desktop"), None),
-    "kelivo": kelivo,
     "grok-build": lambda: (get("https://x.ai/cli/stable").decode().strip(), None),
-    "orca-ide": lambda: (github_latest("stablyai/orca"), None),
-    "aeri": lambda: (github_latest("grapedjuice/aeri"), None),
-    "motty": lambda: (github_latest("t8y2/motty"), None),
     "veracrypt": veracrypt,
     "veracrypt-console": veracrypt,
-    "mattermost-desktop": lambda: (github_latest("mattermost/desktop"), None),
+    "mattermost-desktop": functools.partial(latest, "mattermost/desktop", "v"),
     "tutanota-desktop": tutanota,
     "flutter": flutter,
     "epson-inkjet-printer-escpr": escpr,
-    "opencode-desktop": lambda: (github_latest("anomalyco/opencode"), None),
-    "cc-switch": lambda: (github_latest("farion1231/cc-switch"), None),
-    "siyuan": lambda: (github_latest("siyuan-note/siyuan"), None),
-    "vesktop": lambda: (github_latest("Vencord/Vesktop"), None),
-    "yaak": lambda: (github_latest("mountain-loop/yaak"), None),
-    "electerm": lambda: (github_latest("electerm/electerm"), None),
-    "marktext": lambda: (github_latest("marktext/marktext"), None),
-    "hiddify": lambda: (github_latest("hiddify/hiddify-app"), None),
-    "balena-etcher": lambda: (github_latest("balena-io/etcher"), None),
-    "insomnia": lambda: (github_tagged("Kong/insomnia", "core@"), None),
-    "ytdownloader": lambda: (github_latest("aandrew-me/ytDownloader"), None),
-    "freelens": lambda: (github_latest("freelensapp/freelens"), None),
-    "gitify": lambda: (github_latest("gitify-app/gitify"), None),
-    "mqttx": lambda: (github_latest("emqx/MQTTX"), None),
-    "ente-photos": lambda: (github_latest("ente-io/photos-desktop"), None),
-    "mongodb-compass": lambda: (github_latest("mongodb-js/compass"), None),
-    "rclone-ui": lambda: (github_latest("rclone-ui/rclone-ui"), None),
-    "ente-auth": lambda: (github_tagged("ente-io/ente", "auth-v"), None),
-    "ensu": lambda: (github_tagged("ente-io/ente", "ensu-v"), None),
-    "inso": lambda: (github_tagged("Kong/insomnia", "core@"), None),
-    "ente-cli": lambda: (github_tagged("ente-io/ente", "ente-cli-v"), None),
-    "mqttx-cli": lambda: (github_latest("emqx/MQTTX"), None),
-    "appflowy": lambda: (github_latest("AppFlowy-IO/AppFlowy"), None),
-    "flclash": lambda: (github_latest("concord-net/FlClash"), None),
-    "goose-desktop": lambda: (github_latest("aaif-goose/goose"), None),
-    "sniffnet": lambda: (github_latest("GyulyVGC/sniffnet"), None),
-    "nuclear": lambda: (github_tagged("nukeop/nuclear", "player@"), None),
-    "zettlr": lambda: (github_latest("Zettlr/Zettlr"), None),
-    "ipscan": lambda: (github_latest("angryip/ipscan"), None),
-    "deltachat-desktop": lambda: (github_latest("deltachat/deltachat-desktop"), None),
-}
+})
 # Vendor drivers whose source cannot be fetched by a runner: report only
 MANUAL = ["epson-inkjet-printer-escpr2"]
 
@@ -373,49 +340,23 @@ def apply(name, new, extra):
     elif name == "epson-inkjet-printer-escpr":
         url = f"https://deb.debian.org/debian/pool/main/e/{name}/{name}_{new}.orig.tar.gz"
         text = set_checksum(text, 0, sha256(url))
-    elif name == "starship":
-        base = f"https://github.com/starship/starship/releases/download/v{new}"
-        text = set_checksum(text, 0, sha256(f"{base}/starship-x86_64-unknown-linux-musl.tar.gz"))
-        text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/starship/starship/v{new}/LICENSE"))
     elif name == "element-desktop":
         tag = f"https://raw.githubusercontent.com/element-hq/element-web/v{new}"
         text = set_checksum(text, 0, extra)
         text = set_checksum(text, 1, sha256(f"{tag}/LICENSE-AGPL-3.0"))
         text = set_checksum(text, 2, sha256(f"{tag}/LICENSE-GPL-3.0"))
-    elif name == "zen-browser":
-        text = set_checksum(text, 0, sha256(f"https://github.com/zen-browser/desktop/releases/download/{new}/zen.linux-x86_64.tar.xz"))
-        text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/zen-browser/desktop/{new}/LICENSE"))
-    elif name == "rustdesk":
-        text = set_checksum(text, 0, sha256(f"https://github.com/rustdesk/rustdesk/releases/download/{new}/rustdesk-{new}-0.x86_64.rpm"))
-        text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/rustdesk/rustdesk/{new}/LICENCE"))
     elif name == "proton-pass":
         text = set_checksum(text, 0, sha256(f"https://proton.me/download/pass/linux/proton-pass-{new}-1.x86_64.rpm"))
     elif name == "proton-meet":
         text = set_checksum(text, 0, sha256(f"https://proton.me/download/meet/linux/{new}/ProtonMeet-desktop.rpm"))
-    elif name == "protonmail-bridge":
-        text = set_checksum(text, 0, sha256(f"https://github.com/ProtonMail/proton-bridge/releases/download/v{new}/protonmail-bridge-{new}-1.x86_64.rpm"))
     elif name == "lumo":
         text = set_checksum(text, 0, sha256(f"https://proton.me/download/lumo/linux/{new}/Lumo-{new}-1.x86_64.rpm"))
-    elif name == "rio":
-        text = set_checksum(text, 0, sha256(f"https://github.com/raphamorim/rio/releases/download/v{new}/rioterm-{new}-1.x86_64_wayland.rpm"))
-        text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/raphamorim/rio/v{new}/LICENSE"))
-    elif name == "waveterm":
-        text = set_checksum(text, 0, sha256(f"https://github.com/wavetermdev/waveterm/releases/download/v{new}/waveterm-linux-x86_64-{new}.rpm"))
-        text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/wavetermdev/waveterm/v{new}/LICENSE"))
     elif name == "mattermost-desktop":
         text = set_checksum(text, 0, sha256(f"https://releases.mattermost.com/desktop/{new}/mattermost-desktop-{new}-linux-x86_64.rpm"))
     elif name in ("veracrypt", "veracrypt-console"):
         base = f"https://github.com/veracrypt/VeraCrypt/releases/download/VeraCrypt_{new}/{name}-{new}"
         text = set_checksum(text, 0, sha256(f"{base}-Fedora-43-x86_64.rpm"))
         text = set_checksum(text, 1, sha256(f"{base}-Fedora-44-x86_64.rpm"))
-    elif name == "aeri":
-        text = set_checksum(text, 0, sha256(f"https://github.com/grapedjuice/aeri/releases/download/v{new}/aeri-{new}-1.x86_64.rpm"))
-    elif name == "motty":
-        text = set_checksum(text, 0, sha256(f"https://github.com/t8y2/motty/releases/download/v{new}/motty-{new}-1.x86_64.rpm"))
-        text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/t8y2/motty/v{new}/LICENSE"))
-    elif name == "orca-ide":
-        text = set_checksum(text, 0, sha256(f"https://github.com/stablyai/orca/releases/download/v{new}/orca-ide-{new}.x86_64.rpm"))
-        text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/stablyai/orca/v{new}/LICENSE"))
     elif name == "grok-build":
         text = set_checksum(text, 0, sha256(f"https://x.ai/cli/grok-{new}-linux-x86_64.zst"))
     elif name in REPACKS:
@@ -424,19 +365,11 @@ def apply(name, new, extra):
             text = re.sub(r"(%global\s+upstream_build\s+)\d+", rf"\g<1>{extra}", text)
         url = f"https://github.com/{repo}/releases/download/{prefix}{new}/{asset.format(v=new, build=extra)}"
         text = set_checksum(text, 0, sha256(url))
-        # ServerBox ships its license inside the RPM
-        if name != "serverbox":
+        if name not in NO_LICENSE:
             text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/{repo}/{prefix}{new}/{LICENSE_FILES.get(name, 'LICENSE')}"))
-    elif name == "tabby":
-        text = set_checksum(text, 0, sha256(f"https://github.com/Eugeny/tabby/releases/download/v{new}/tabby-{new}-linux-x64.rpm"))
-        text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/Eugeny/tabby/v{new}/LICENSE"))
     elif name == "ghostty":
         # A new release may require another Zig or arocc: the pull request build shows it
         text = set_checksum(text, 0, sha256(f"https://release.files.ghostty.org/{new}/ghostty-{new}.tar.gz"))
-    elif name == "handy":
-        base = f"https://github.com/cjpais/Handy/releases/download/v{new}"
-        text = set_checksum(text, 0, sha256(f"{base}/Handy-{new}-1.x86_64.rpm"))
-        text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/cjpais/Handy/v{new}/LICENSE"))
     elif name == "yazi":
         assets = f"https://raw.githubusercontent.com/sxyazi/yazi/v{new}/assets"
         text = set_checksum(text, 0, sha256(f"https://github.com/sxyazi/yazi/releases/download/v{new}/yazi-x86_64-unknown-linux-gnu.zip"))
