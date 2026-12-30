@@ -20,7 +20,7 @@ ExclusiveArch:  x86_64
 BuildRequires:  rpm
 BuildRequires:  tar
 
-Requires(pre):  shadow-utils
+BuildRequires:  systemd-rpm-macros
 Requires:       hicolor-icon-theme
 
 %description
@@ -48,8 +48,9 @@ rm -rf %{buildroot}/usr/lib/.build-id
 # Nothing may be writable for other users
 chmod -R u+w,go-w %{buildroot}
 
-%pre
-getent group sniffnet >/dev/null || groupadd -r sniffnet
+# rpm creates the group from this file
+echo 'g sniffnet -' >sniffnet.sysusers
+install -Dm0644 sniffnet.sysusers %{buildroot}%{_sysusersdir}/sniffnet.conf
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
@@ -61,6 +62,7 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 
 %files
 %license LICENSE
+%{_sysusersdir}/sniffnet.conf
 %attr(0750,root,sniffnet) %caps(cap_net_raw,cap_net_admin=ep) %{_bindir}/sniffnet
 %{_datadir}/applications/sniffnet.desktop
 %{_datadir}/icons/hicolor/*/apps/*
