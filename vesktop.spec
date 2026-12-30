@@ -1,0 +1,100 @@
+# vesktop for Fedora (COPR), repack of the official .rpm
+
+# Prebuilt upstream binaries: no debuginfo, no stripping or shebang rewriting
+%global         debug_package %{nil}
+%global         _build_id_links none
+%global         __os_install_post %{nil}
+# Bundled libraries are private
+%global         __provides_exclude_from ^/opt/Vesktop.*$
+%global         __requires_exclude_from ^/opt/Vesktop.*$
+
+Name:           vesktop
+Version:        1.7.3
+Release:        1%{?dist}
+Summary:        Discord client with Vencord preinstalled
+License:        GPL-3.0-or-later
+URL:            https://vesktop.dev
+
+Source0:        https://github.com/Vencord/Vesktop/releases/download/v%{version}/vesktop-%{version}.x86_64.rpm#/%{name}-%{version}.rpm
+Source1:        https://raw.githubusercontent.com/Vencord/Vesktop/v%{version}/LICENSE#/%{name}-%{version}.LICENSE
+
+ExclusiveArch:  x86_64
+
+BuildRequires:  rpm
+BuildRequires:  tar
+
+Requires:       alsa-lib
+Requires:       at-spi2-core
+Requires:       cairo
+Requires:       cups-libs
+Requires:       dbus-libs
+Requires:       expat
+Requires:       glib2
+Requires:       gtk3
+Requires:       hicolor-icon-theme
+Requires:       libdrm
+Requires:       libnotify
+Requires:       libsecret
+Requires:       libX11
+Requires:       libxcb
+Requires:       libXcomposite
+Requires:       libXdamage
+Requires:       libXext
+Requires:       libXfixes
+Requires:       libxkbcommon
+Requires:       libXrandr
+Requires:       libXScrnSaver
+Requires:       libXtst
+Requires:       mesa-libgbm
+Requires:       nspr
+Requires:       nss
+Requires:       pango
+Requires:       systemd-libs
+Requires:       xdg-utils
+
+%description
+Vesktop is a custom Discord client with better Linux support.
+Repackaged from the upstream RPM.
+
+%prep
+echo '161b203716d72f3640d2372b7242a0c0714eb79c3cb0b541bf6e64bac845821a  %{SOURCE0}' | sha256sum -c -
+echo '3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986  %{SOURCE1}' | sha256sum -c -
+rm -rf root payload.tar
+mkdir root
+# rpm2archive also reads payloads that rpm2cpio cannot convert
+rpm2archive - <%{SOURCE0} >payload.tar
+tar -xf payload.tar -C root
+cp %{SOURCE1} LICENSE
+
+%build
+# Prebuilt, nothing to compile.
+
+%install
+mkdir -p %{buildroot}
+cp -a root/. %{buildroot}/
+rm -rf %{buildroot}/usr/lib/.build-id
+# Nothing may be writable for other users
+chmod -R u+w,go-w %{buildroot}
+mkdir -p %{buildroot}%{_bindir}
+ln -s /opt/Vesktop/vesktop %{buildroot}%{_bindir}/vesktop
+
+%post
+update-desktop-database %{_datadir}/applications &>/dev/null || :
+gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
+update-mime-database %{_datadir}/mime &>/dev/null || :
+
+%postun
+update-desktop-database %{_datadir}/applications &>/dev/null || :
+gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
+update-mime-database %{_datadir}/mime &>/dev/null || :
+
+%files
+%license LICENSE
+%{_bindir}/vesktop
+/opt/Vesktop
+%{_datadir}/applications/vesktop.desktop
+%{_datadir}/icons/hicolor/*/apps/*
+
+%changelog
+* Wed Dec 30 2026 Malte Kiefer - 1.7.3-1
+- Initial packaging

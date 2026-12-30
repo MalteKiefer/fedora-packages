@@ -1,0 +1,77 @@
+# hiddify for Fedora (COPR), repack of the official .rpm
+
+# Prebuilt upstream binaries: no debuginfo, no stripping or shebang rewriting
+%global         debug_package %{nil}
+%global         _build_id_links none
+%global         __os_install_post %{nil}
+# Bundled libraries are private: do not provide them, do not require them
+%global         __provides_exclude_from ^/usr/share/hiddify/.*$
+%global         __requires_exclude ^(hiddify-core|libapp|libdynamic_color_plugin|libflutter_linux_gtk|libgtk_plugin|libscreen_retriever_linux_plugin|libsentry|libsqlite3_flutter_libs_plugin|libtray_manager_plugin|liburl_launcher_linux_plugin|libwindow_manager_plugin)\.so|^libcurl\\.so\\.4\\(CURL_OPENSSL_4\\)
+
+Name:           hiddify
+Version:        5.9.15
+Release:        1%{?dist}
+Summary:        Proxy client based on sing-box
+License:        GPL-3.0-only
+URL:            https://hiddify.com
+
+Source0:        https://github.com/hiddify/hiddify-app/releases/download/v%{version}/Hiddify-rpm-x64.rpm#/%{name}-%{version}.rpm
+Source1:        https://raw.githubusercontent.com/hiddify/hiddify-app/v%{version}/LICENSE.md#/%{name}-%{version}.LICENSE
+
+ExclusiveArch:  x86_64
+
+BuildRequires:  rpm
+BuildRequires:  tar
+
+Requires:       hicolor-icon-theme
+# Flutter loads OpenGL ES at runtime
+Requires:       libGLESv2.so.2()(64bit)
+# libsentry is built on Ubuntu, Fedora's libcurl has no versioned symbols
+Requires:       libcurl.so.4()(64bit)
+Requires:       polkit
+Requires:       xdg-user-dirs
+
+%description
+Hiddify is a proxy client for several protocols.
+Repackaged from the upstream RPM.
+
+%prep
+echo '1886aa0c795581a9eb5cac6e06db8313979a0109fb0a61d9d32c529eb3f883f0  %{SOURCE0}' | sha256sum -c -
+echo 'd1e6e757946bdb08379a19ab48e7151dbe5f809a259e0cfbdf782bed72526499  %{SOURCE1}' | sha256sum -c -
+rm -rf root payload.tar
+mkdir root
+# rpm2archive also reads payloads that rpm2cpio cannot convert
+rpm2archive - <%{SOURCE0} >payload.tar
+tar -xf payload.tar -C root
+cp %{SOURCE1} LICENSE
+
+%build
+# Prebuilt, nothing to compile.
+
+%install
+mkdir -p %{buildroot}
+cp -a root/. %{buildroot}/
+rm -rf %{buildroot}/usr/lib/.build-id
+# Nothing may be writable for other users
+chmod -R u+w,go-w %{buildroot}
+# The upstream package marks the icon as setuid and executable
+chmod 0644 %{buildroot}%{_datadir}/pixmaps/hiddify.png
+
+%post
+update-desktop-database %{_datadir}/applications &>/dev/null || :
+gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
+
+%postun
+update-desktop-database %{_datadir}/applications &>/dev/null || :
+gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
+
+%files
+%license LICENSE
+%{_bindir}/hiddify
+%{_datadir}/hiddify
+%{_datadir}/applications/hiddify.desktop
+%{_datadir}/pixmaps/hiddify.png
+
+%changelog
+* Wed Dec 30 2026 Malte Kiefer - 5.9.15-1
+- Initial packaging
