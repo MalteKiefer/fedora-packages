@@ -506,12 +506,18 @@ def open_pr(name, old, new, extra):
         }},
     }
     gh("api", "graphql", "--input", "-", stdin=json.dumps(query))
-    body = f"{name}: `{old}` -> `{new}`\n\nThe build workflow builds, installs and tests the package. Merging submits it to COPR."
+    body = f"{name}: `{old}` -> `{new}`\n\nThe package is built, installed and tested on Fedora 43, 44 and 45. "
+    # The AUR snapshot can change anything, so a person has to read it first
+    manual = name == "jdownloader2"
+    body += "Merging submits it to COPR." if manual else "If all pass, it is merged and submitted to COPR."
     if name == "jdownloader2":
         body += f"\n\nReview the upstream diff first: {AUR}/cgit/aur.git/diff/?h=jdownloader2&id={extra}"
     url = gh("pr", "create", "--base", base, "--head", branch, "--title", title, "--body", body).strip()
     # Pull requests opened with GITHUB_TOKEN do not trigger workflows by themselves
-    gh("workflow", "run", "pr-build.yml", "--ref", branch, "-f", f"specs={name}.spec")
+    if manual:
+        gh("workflow", "run", "pr-build.yml", "--ref", branch, "-f", f"specs={name}.spec")
+    else:
+        gh("workflow", "run", "update-merge.yml", "--ref", branch, "-f", f"specs={json.dumps([name + '.spec'])}")
 
     open_prs = json.loads(gh("pr", "list", "--json", "number,headRefName"))
     for pr in open_prs:

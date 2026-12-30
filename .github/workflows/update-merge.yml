@@ -1,0 +1,55 @@
+name: Test and merge an update
+
+# Started by update-check.yml on the branch of an update pull request
+on:
+  workflow_dispatch:
+    inputs:
+      specs:
+        description: 'JSON list of spec files.'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  # One matrix per Fedora release: a single matrix is limited to 256 jobs
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        fedora: [43, 44, 45]
+    name: Fedora ${{ matrix.fedora }}
+    uses: ./.github/workflows/build-fedora.yml
+    with:
+      fedora: ${{ matrix.fedora }}
+      specs: ${{ inputs.specs }}
+
+  merge:
+    needs: build
+    if: startsWith(github.ref, 'refs/heads/update/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BRANCH: ${{ github.ref_name }}
+      HEAD_SHA: ${{ github.sha }}
+      SPECS: ${{ inputs.specs }}
+    steps:
+      - name: Merge the tested commit
+        run: |
+          state() { gh pr view "${BRANCH}" --json state --jq .state; }
+          # Several updates finishing together can move the base branch: retry
+          for try in 1 2 3 4 5; do
+            [ "$(state)" = MERGED ] && exit 0
+            gh pr merge "${BRANCH}" --merge --delete-branch --match-head-commit "${HEAD_SHA}" && exit 0
+            sleep $((try * 15))
+          done
+          [ "$(state)" = MERGED ]
+
+      # A merge made with GITHUB_TOKEN does not trigger the push event
+      - name: Submit to COPR
+        run: gh workflow run copr-build.yml --ref main -f specs="$(jq -r 'join(" ")' <<< "${SPECS}")"
