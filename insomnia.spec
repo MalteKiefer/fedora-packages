@@ -51,6 +51,8 @@ Requires:       nspr
 Requires:       nss
 Requires:       pango
 Requires:       systemd-libs
+# GPU backend of the local model runtime
+Requires:       vulkan-loader
 Requires:       xdg-utils
 
 %description

@@ -81,12 +81,10 @@ ln -s /opt/MQTTX/mqttx %{buildroot}%{_bindir}/mqttx
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
 gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
-update-mime-database %{_datadir}/mime &>/dev/null || :
 
 %postun
 update-desktop-database %{_datadir}/applications &>/dev/null || :
 gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
-update-mime-database %{_datadir}/mime &>/dev/null || :
 
 %files
 %license LICENSE
@@ -94,7 +92,6 @@ update-mime-database %{_datadir}/mime &>/dev/null || :
 /opt/MQTTX
 %{_datadir}/applications/mqttx.desktop
 %{_datadir}/icons/hicolor/*/apps/*
-%{_datadir}/mime/packages/*
 
 %changelog
 * Wed Dec 30 2026 Malte Kiefer - 1.14.1-1
