@@ -6,7 +6,7 @@
 %global         __os_install_post %{nil}
 
 Name:           aeri
-Version:        0.5.1
+Version:        0.5.2
 Release:        1%{?dist}
 Summary:        Native YouTube Music desktop app
 License:        GPL-3.0-only
@@ -42,7 +42,7 @@ Aeri is a YouTube Music desktop app written in Rust, repackaged from the
 upstream RPM. It used to be called ytm-rs, which is still the command name.
 
 %prep
-echo '59a51dacb63e084753b47198afe116dd95b4be051e68c4876d720449fcb25dfa  %{SOURCE0}' | sha256sum -c -
+echo 'fda4fee9f68aa5e495858718c702bc34d4c6bc76a78803c32fe7296a67431b93  %{SOURCE0}' | sha256sum -c -
 rpm2cpio %{SOURCE0} | cpio -idm --quiet
 cp usr/share/licenses/ytm-rs/LICENSE usr/share/licenses/ytm-rs/LICENSE-openssl.txt .
 rm -r usr/share/licenses
@@ -68,5 +68,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/ytm-rs.png
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 0.5.2-1
+- Update to 0.5.2
+
 * Tue Dec 29 2026 Malte Kiefer - 0.5.1-1
 - Initial packaging
