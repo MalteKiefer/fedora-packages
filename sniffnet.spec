@@ -22,6 +22,20 @@ BuildRequires:  tar
 
 BuildRequires:  systemd-rpm-macros
 Requires:       hicolor-icon-theme
+# The window toolkit loads these at runtime
+Requires:       libglvnd-egl
+Requires:       libglvnd-glx
+Requires:       libwayland-client
+Requires:       libwayland-cursor
+Requires:       libwayland-egl
+Requires:       libX11
+Requires:       libX11-xcb
+Requires:       libXcursor
+Requires:       libXi
+Requires:       libxkbcommon
+Requires:       libxkbcommon-x11
+Requires:       libXrandr
+Requires:       vulkan-loader
 
 %description
 Sniffnet shows the network traffic of this machine. Only root and members of the group
