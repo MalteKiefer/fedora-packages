@@ -181,6 +181,7 @@ and `grok-build` are disabled.
 | [`pr-build.yml`](.github/workflows/pr-build.yml) | pull requests, weekly | Builds, installs and tests the affected packages on Fedora 43, 44 and 45. The weekly run covers all packages. |
 | [`copr-build.yml`](.github/workflows/copr-build.yml) | push to `main` | Submits changed specs to COPR. |
 | [`update-check.yml`](.github/workflows/update-check.yml) | every 6 hours | Looks for new upstream releases and opens one pull request per new version. |
+| [`update-merge.yml`](.github/workflows/update-merge.yml) | each update pull request | Builds, installs and tests the update on Fedora 43, 44 and 45. If all pass, merges it and submits it to COPR. `jdownloader2` is merged by hand. |
 
 `epson-inkjet-printer-escpr2` cannot be checked automatically and is updated by hand.
 
