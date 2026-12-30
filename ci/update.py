@@ -100,6 +100,14 @@ REPACKS = {
     "inso": ("Kong/insomnia", "core@", "inso-linux-x64-{v}.tar.xz"),
     "ente-cli": ("ente-io/ente", "ente-cli-v", "ente-cli-v{v}-linux-amd64.tar.gz"),
     "mqttx-cli": ("emqx/MQTTX", "v", "mqttx-cli-linux-x64"),
+    "appflowy": ("AppFlowy-IO/AppFlowy", "", "AppFlowy-{v}-linux-x86_64.rpm"),
+    "flclash": ("concord-net/FlClash", "v", "FlClash-{v}-linux-amd64.rpm"),
+    "goose-desktop": ("aaif-goose/goose", "v", "Goose-{v}-1.x86_64.rpm"),
+    "sniffnet": ("GyulyVGC/sniffnet", "v", "Sniffnet_LinuxRPM_x86_64.rpm"),
+    "nuclear": ("nukeop/nuclear", "player@", "Nuclear-{v}-1.x86_64.rpm"),
+    "zettlr": ("Zettlr/Zettlr", "v", "Zettlr-{v}-x86_64.rpm"),
+    "ipscan": ("angryip/ipscan", "", "ipscan-{v}-1.x86_64.rpm"),
+    "deltachat-desktop": ("deltachat/deltachat-desktop", "v", "deltachat-desktop-{v}.x86_64.rpm"),
 }
 
 # License file in the source repository, if it is not called LICENSE
@@ -110,6 +118,7 @@ LICENSE_FILES = {
     "heroic": "COPYING",
     "youtube-music": "license",
     "hiddify": "LICENSE.md",
+    "sniffnet": "LICENSE-MIT",
 }
 
 
@@ -272,6 +281,14 @@ SOURCES = {
     "inso": lambda: (github_tagged("Kong/insomnia", "core@"), None),
     "ente-cli": lambda: (github_tagged("ente-io/ente", "ente-cli-v"), None),
     "mqttx-cli": lambda: (github_latest("emqx/MQTTX"), None),
+    "appflowy": lambda: (github_latest("AppFlowy-IO/AppFlowy"), None),
+    "flclash": lambda: (github_latest("concord-net/FlClash"), None),
+    "goose-desktop": lambda: (github_latest("aaif-goose/goose"), None),
+    "sniffnet": lambda: (github_latest("GyulyVGC/sniffnet"), None),
+    "nuclear": lambda: (github_tagged("nukeop/nuclear", "player@"), None),
+    "zettlr": lambda: (github_latest("Zettlr/Zettlr"), None),
+    "ipscan": lambda: (github_latest("angryip/ipscan"), None),
+    "deltachat-desktop": lambda: (github_latest("deltachat/deltachat-desktop"), None),
 }
 # Vendor drivers whose source cannot be fetched by a runner: report only
 MANUAL = ["epson-inkjet-printer-escpr2"]
