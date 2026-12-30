@@ -45,6 +45,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 | [`cherry-studio`](https://cherry-ai.com) | Client for several AI model providers | AGPL-3.0-only |
 | [`claude-code`](https://github.com/anthropics/claude-code) | Agentic coding tool for the terminal | Proprietary |
 | [`claude-desktop`](https://claude.com/download) | Claude desktop app | Proprietary |
+| [`ensu`](https://ente.io) | Local LLM chat app by Ente (`Ensu`) | AGPL-3.0-only |
 | [`grok-build`](https://github.com/xai-org/grok-build) | xAI coding agent for the terminal (`grok`) | Apache-2.0 |
 | [`handy`](https://handy.computer) | Offline speech to text | MIT |
 | [`kelivo`](https://github.com/Chevey339/kelivo) | LLM chat client | AGPL-3.0-only |
@@ -71,6 +72,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 | Package | Description | License |
 |---|---|---|
 | [`clash-verge`](https://www.clashverge.dev) | Proxy client based on Mihomo | GPL-3.0-only |
+| [`ente-auth`](https://ente.io/auth) | End-to-end encrypted 2FA authenticator (`enteauth`) | AGPL-3.0-only |
 | [`hiddify`](https://hiddify.com) | Proxy client based on sing-box | GPL-3.0-only |
 | [`proton-authenticator`](https://proton.me/authenticator) | 2FA app with sync and backup | GPL-3.0-or-later |
 | [`proton-pass`](https://proton.me/pass) | Password manager | GPL-3.0-or-later AND MIT |
@@ -103,16 +105,27 @@ Most packages repackage the official upstream release with a pinned checksum.
 | [`balena-etcher`](https://etcher.balena.io) | Write OS images to USB drives | Apache-2.0 |
 | [`bruno`](https://www.usebruno.com) | API client | MIT |
 | [`drawio`](https://www.drawio.com) | Diagram editor | GPL-3.0-only |
+| [`ente-cli`](https://ente.io) | Command line client for Ente | AGPL-3.0-only |
+| [`ente-photos`](https://ente.io) | End-to-end encrypted photo storage | AGPL-3.0-only |
 | [`flutter`](https://flutter.dev) | Flutter SDK including Dart | BSD-3-Clause |
+| [`freelens`](https://freelens.app) | Graphical interface for Kubernetes clusters | MIT |
+| [`gitify`](https://gitify.io) | GitHub notifications in the system tray | MIT |
 | [`gopeed`](https://gopeed.com) | Download manager | GPL-3.0-only |
 | [`heroic`](https://heroicgameslauncher.com) | Launcher for Epic, GOG and Amazon games | GPL-3.0-only |
+| [`inso`](https://insomnia.rest) | Command line tool of the Insomnia API client | Apache-2.0 |
+| [`insomnia`](https://insomnia.rest) | API client for REST, GraphQL and gRPC | Apache-2.0 |
 | [`jdownloader2`](https://jdownloader.org) | Download manager | GPL-3.0-or-later AND Proprietary |
 | [`marktext`](https://github.com/marktext/marktext) | Markdown editor with live preview | MIT |
+| [`mongodb-compass`](https://www.mongodb.com/products/compass) | Graphical interface for MongoDB | SSPL-1.0 |
+| [`mqttx`](https://mqttx.app) | MQTT 5.0 desktop client | Apache-2.0 |
+| [`mqttx-cli`](https://mqttx.app) | Command line MQTT client | Apache-2.0 |
 | [`obsidian`](https://obsidian.md) | Markdown knowledge base | Proprietary |
+| [`rclone-ui`](https://github.com/rclone-ui/rclone-ui) | Graphical interface for rclone (`rcui`) | Apache-2.0 |
 | [`siyuan`](https://b3log.org/siyuan) | Personal knowledge base and notes | AGPL-3.0-only |
 | [`super-productivity`](https://super-productivity.com) | To-do list and time tracker (`superproductivity`) | MIT |
 | [`yaak`](https://yaak.app) | API client (`yaak-app-client`) | MIT |
 | [`youtube-music`](https://github.com/pear-devs/pear-desktop) | Pear Desktop, a YouTube Music client | MIT |
+| [`ytdownloader`](https://ytdn.netlify.app) | Download videos and audio from many sites | GPL-3.0-only |
 | [`zen-browser`](https://zen-browser.app) | Firefox based web browser | MPL-2.0 |
 
 ### Printer drivers
