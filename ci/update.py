@@ -40,11 +40,22 @@ def github_latest(repo):
     return github_release(repo)["tag_name"].lstrip("v")
 
 
+def github_tagged(repo, prefix):
+    # Repositories with several products tag each one with its own prefix
+    versions = [r["tag_name"][len(prefix):] for r in github_api(f"repos/{repo}/releases?per_page=100")
+                if r["tag_name"].startswith(prefix) and not r["prerelease"]]
+    return max((v for v in versions if re.fullmatch(r"[\d.]+", v)), key=vkey)
+
+
 def github_release(repo):
+    return github_api(f"repos/{repo}/releases/latest")
+
+
+def github_api(path):
     headers = {"Accept": "application/vnd.github+json"}
     if os.environ.get("GH_TOKEN"):
         headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
-    req = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases/latest", headers=headers)
+    req = urllib.request.Request(f"https://api.github.com/{path}", headers=headers)
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.load(r)
 
@@ -76,6 +87,19 @@ REPACKS = {
     "marktext": ("marktext/marktext", "v", "marktext-linux-{v}.rpm"),
     "hiddify": ("hiddify/hiddify-app", "v", "Hiddify-rpm-x64.rpm"),
     "balena-etcher": ("balena-io/etcher", "v", "balena-etcher-{v}-1.x86_64.rpm"),
+    "insomnia": ("Kong/insomnia", "core@", "Insomnia.Core-{v}.rpm"),
+    "ytdownloader": ("aandrew-me/ytDownloader", "v", "YTDownloader_Linux.rpm"),
+    "freelens": ("freelensapp/freelens", "v", "Freelens-{v}-linux-amd64.rpm"),
+    "gitify": ("gitify-app/gitify", "v", "gitify-{v}.x86_64.rpm"),
+    "mqttx": ("emqx/MQTTX", "v", "MQTTX-{v}.x86_64.rpm"),
+    "ente-photos": ("ente-io/photos-desktop", "v", "ente-{v}-x86_64.rpm"),
+    "mongodb-compass": ("mongodb-js/compass", "v", "mongodb-compass-{v}.x86_64.rpm"),
+    "rclone-ui": ("rclone-ui/rclone-ui", "v", "Rclone-UI-linux-x86_64.rpm"),
+    "ente-auth": ("ente-io/ente", "auth-v", "ente-auth-v{v}-x86_64.rpm"),
+    "ensu": ("ente-io/ente", "ensu-v", "Ensu-{v}-1.x86_64.rpm"),
+    "inso": ("Kong/insomnia", "core@", "inso-linux-x64-{v}.tar.xz"),
+    "ente-cli": ("ente-io/ente", "ente-cli-v", "ente-cli-v{v}-linux-amd64.tar.gz"),
+    "mqttx-cli": ("emqx/MQTTX", "v", "mqttx-cli-linux-x64"),
 }
 
 # License file in the source repository, if it is not called LICENSE
@@ -235,6 +259,19 @@ SOURCES = {
     "marktext": lambda: (github_latest("marktext/marktext"), None),
     "hiddify": lambda: (github_latest("hiddify/hiddify-app"), None),
     "balena-etcher": lambda: (github_latest("balena-io/etcher"), None),
+    "insomnia": lambda: (github_tagged("Kong/insomnia", "core@"), None),
+    "ytdownloader": lambda: (github_latest("aandrew-me/ytDownloader"), None),
+    "freelens": lambda: (github_latest("freelensapp/freelens"), None),
+    "gitify": lambda: (github_latest("gitify-app/gitify"), None),
+    "mqttx": lambda: (github_latest("emqx/MQTTX"), None),
+    "ente-photos": lambda: (github_latest("ente-io/photos-desktop"), None),
+    "mongodb-compass": lambda: (github_latest("mongodb-js/compass"), None),
+    "rclone-ui": lambda: (github_latest("rclone-ui/rclone-ui"), None),
+    "ente-auth": lambda: (github_tagged("ente-io/ente", "auth-v"), None),
+    "ensu": lambda: (github_tagged("ente-io/ente", "ensu-v"), None),
+    "inso": lambda: (github_tagged("Kong/insomnia", "core@"), None),
+    "ente-cli": lambda: (github_tagged("ente-io/ente", "ente-cli-v"), None),
+    "mqttx-cli": lambda: (github_latest("emqx/MQTTX"), None),
 }
 # Vendor drivers whose source cannot be fetched by a runner: report only
 MANUAL = ["epson-inkjet-printer-escpr2"]
