@@ -6,7 +6,7 @@
 %global         __os_install_post %{nil}
 
 Name:           rio
-Version:        0.6.0
+Version:        0.6.1
 Release:        1%{?dist}
 Summary:        Hardware-accelerated terminal emulator
 License:        MIT
@@ -27,7 +27,7 @@ Rio is a terminal emulator rendering on the GPU. This is the Wayland build.
 Repackaged from the upstream RPM.
 
 %prep
-echo 'e562157841fd92bb11bd5bdb1b934b6efeb813d850cefe22cf3de369b5dee5ec  %{SOURCE0}' | sha256sum -c -
+echo 'ad440934dcf34b4676406293e8e251f2e87f964513bc221bb26e25cd52eb9c09  %{SOURCE0}' | sha256sum -c -
 echo '3e963e8031b64dfbb1c3559c87f8fab3d7a8a8331308f7cdeb8ad4478c43e654  %{SOURCE1}' | sha256sum -c -
 rpm2cpio %{SOURCE0} | cpio -idm --quiet
 cp %{SOURCE1} LICENSE
@@ -55,5 +55,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/terminfo/r/*
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 0.6.1-1
+- Update to 0.6.1
+
 * Sun Dec 27 2026 Malte Kiefer - 0.6.0-1
 - Initial packaging
