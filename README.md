@@ -46,6 +46,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 | [`claude-code`](https://github.com/anthropics/claude-code) | Agentic coding tool for the terminal | Proprietary |
 | [`claude-desktop`](https://claude.com/download) | Claude desktop app | Proprietary |
 | [`ensu`](https://ente.io) | Local LLM chat app by Ente (`Ensu`) | AGPL-3.0-only |
+| [`goose-desktop`](https://github.com/aaif-goose/goose) | Desktop app of the goose AI agent | Apache-2.0 |
 | [`grok-build`](https://github.com/xai-org/grok-build) | xAI coding agent for the terminal (`grok`) | Apache-2.0 |
 | [`handy`](https://handy.computer) | Offline speech to text | MIT |
 | [`kelivo`](https://github.com/Chevey339/kelivo) | LLM chat client | AGPL-3.0-only |
@@ -73,10 +74,13 @@ Most packages repackage the official upstream release with a pinned checksum.
 |---|---|---|
 | [`clash-verge`](https://www.clashverge.dev) | Proxy client based on Mihomo | GPL-3.0-only |
 | [`ente-auth`](https://ente.io/auth) | End-to-end encrypted 2FA authenticator (`enteauth`) | AGPL-3.0-only |
+| [`flclash`](https://github.com/concord-net/FlClash) | Proxy client based on ClashMeta (`FlClash`) | GPL-3.0-only |
 | [`hiddify`](https://hiddify.com) | Proxy client based on sing-box | GPL-3.0-only |
+| [`ipscan`](https://angryip.org) | Angry IP Scanner, a network scanner | GPL-2.0-or-later |
 | [`proton-authenticator`](https://proton.me/authenticator) | 2FA app with sync and backup | GPL-3.0-or-later |
 | [`proton-pass`](https://proton.me/pass) | Password manager | GPL-3.0-or-later AND MIT |
 | [`protonmail-bridge`](https://proton.me/mail/bridge) | Local IMAP and SMTP bridge for Proton Mail | GPL-3.0-or-later |
+| [`sniffnet`](https://sniffnet.net) | Network traffic monitor (group `sniffnet`) | MIT OR Apache-2.0 |
 | [`tutanota-desktop`](https://tuta.com/secure-email) | Desktop client for Tuta Mail | GPL-3.0-or-later |
 | [`veracrypt`](https://veracrypt.jp) | Disk encryption | Apache-2.0 AND TrueCrypt-3.0 |
 | [`veracrypt-console`](https://veracrypt.jp) | Disk encryption, command line only | Apache-2.0 AND TrueCrypt-3.0 |
@@ -85,6 +89,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 
 | Package | Description | License |
 |---|---|---|
+| [`deltachat-desktop`](https://delta.chat) | Messenger that works over e-mail | GPL-3.0-or-later |
 | [`element-desktop`](https://element.io) | Matrix client | AGPL-3.0-only OR GPL-3.0-only |
 | [`ferdium`](https://ferdium.org) | Messaging services in one window | Apache-2.0 |
 | [`localsend`](https://localsend.org) | Send files over the local network (`localsend_app`) | Apache-2.0 |
@@ -102,6 +107,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 |---|---|---|
 | [`aeri`](https://aerimusic.app) | YouTube Music client (`ytm-rs`) | GPL-3.0-only |
 | [`anytype`](https://anytype.io) | Local-first knowledge base | Any Source Available 1.0 |
+| [`appflowy`](https://appflowy.com) | Notes, wikis and projects in one workspace | AGPL-3.0-only |
 | [`balena-etcher`](https://etcher.balena.io) | Write OS images to USB drives | Apache-2.0 |
 | [`bruno`](https://www.usebruno.com) | API client | MIT |
 | [`drawio`](https://www.drawio.com) | Diagram editor | GPL-3.0-only |
@@ -119,6 +125,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 | [`mongodb-compass`](https://www.mongodb.com/products/compass) | Graphical interface for MongoDB | SSPL-1.0 |
 | [`mqttx`](https://mqttx.app) | MQTT 5.0 desktop client | Apache-2.0 |
 | [`mqttx-cli`](https://mqttx.app) | Command line MQTT client | Apache-2.0 |
+| [`nuclear`](https://nuclearplayer.com) | Music player for free sources (`nuclear-music-player`) | AGPL-3.0-only |
 | [`obsidian`](https://obsidian.md) | Markdown knowledge base | Proprietary |
 | [`rclone-ui`](https://github.com/rclone-ui/rclone-ui) | Graphical interface for rclone (`rcui`) | Apache-2.0 |
 | [`siyuan`](https://b3log.org/siyuan) | Personal knowledge base and notes | AGPL-3.0-only |
@@ -127,6 +134,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 | [`youtube-music`](https://github.com/pear-devs/pear-desktop) | Pear Desktop, a YouTube Music client | MIT |
 | [`ytdownloader`](https://ytdn.netlify.app) | Download videos and audio from many sites | GPL-3.0-only |
 | [`zen-browser`](https://zen-browser.app) | Firefox based web browser | MPL-2.0 |
+| [`zettlr`](https://zettlr.com) | Markdown editor for academic writing | GPL-3.0-only |
 
 ### Printer drivers
 
