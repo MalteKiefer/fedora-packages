@@ -10,9 +10,9 @@
 
 Name:           siyuan
 Version:        3.9.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Personal knowledge base and note taking app
-License:        AGPL-3.0-only
+License:        AGPL-3.0-or-later
 URL:            https://b3log.org/siyuan
 
 Source0:        https://github.com/siyuan-note/siyuan/releases/download/v%{version}/siyuan-%{version}-linux.rpm#/%{name}-%{version}.rpm
@@ -51,6 +51,7 @@ Requires:       nss
 Requires:       pango
 Requires:       systemd-libs
 Requires:       xdg-utils
+Conflicts:      SiYuan
 
 %description
 SiYuan is a privacy first note taking app that stores data locally.
@@ -88,6 +89,9 @@ update-desktop-database %{_datadir}/applications &>/dev/null || :
 gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 update-mime-database %{_datadir}/mime &>/dev/null || :
 
+%posttrans
+[ -e %{_bindir}/siyuan ] || ln -sf /opt/SiYuan/siyuan %{_bindir}/siyuan || :
+
 %files
 %license LICENSE
 %{_bindir}/siyuan
@@ -97,5 +101,10 @@ update-mime-database %{_datadir}/mime &>/dev/null || :
 %{_datadir}/mime/packages/siyuan.xml
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 3.9.1-2
+- Keep the command when switching from the vendor package
+- Conflict with the vendor package
+- Correct the license tag
+
 * Wed Dec 30 2026 Malte Kiefer - 3.9.1-1
 - Initial packaging

@@ -8,7 +8,7 @@
 
 Name:           tutanota-desktop
 Version:        377.261215.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Desktop client for Tuta Mail (formerly Tutanota) secure e-mail
 License:        GPL-3.0-or-later
 URL:            https://tuta.com/secure-email
@@ -47,6 +47,7 @@ AppImage for Fedora. The AppImage signature is verified against the
 upstream public key at build time.
 
 %prep
+echo '837890c39de1c52f297b44b50194869754fb4d1327112cdafd14bdc0c3db27fd  %{SOURCE2}' | sha256sum -c -
 # %%prep runs in %%{_builddir} — bring sources in and verify signature
 cp -f %{SOURCE0} %{name}-%{version}.AppImage
 cp -f %{SOURCE1} linux-sig-%{version}.bin
@@ -128,6 +129,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*.png
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 377.261215.0-2
+- Pin the upstream signing key
+
 * Thu Dec 24 2026 Malte Kiefer - 377.261215.0-1
 - Update to 377.261215.0
 - Keep the detached signature in the repository

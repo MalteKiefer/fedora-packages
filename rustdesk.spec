@@ -10,7 +10,7 @@
 
 Name:           rustdesk
 Version:        1.5.5
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Remote desktop client and server
 License:        AGPL-3.0-only
 URL:            https://rustdesk.com
@@ -35,6 +35,8 @@ Requires:       libxcb
 Requires:       procps-ng
 # Screen sharing on Wayland
 Recommends:     pipewire-gstreamer
+Recommends:     libxdo
+Recommends:     libayatana-appindicator-gtk3
 
 %description
 RustDesk is a remote desktop application, repackaged from the upstream RPM.
@@ -52,6 +54,9 @@ cp %{SOURCE1} LICENSE
 %install
 rm -rf usr/lib/.build-id
 cp -a usr %{buildroot}/
+# Upstream's pattern also kills "dnf upgrade rustdesk"
+sed -i 's|pkill -f "rustdesk --"|pkill -f "^([^ ]*/)?rustdesk --"|' usr/share/rustdesk/files/rustdesk.service
+grep -qF '"^([^ ]*/)?rustdesk --"' usr/share/rustdesk/files/rustdesk.service
 install -Dm644 usr/share/rustdesk/files/rustdesk.service %{buildroot}%{_unitdir}/rustdesk.service
 install -Dm644 usr/share/rustdesk/files/rustdesk.desktop %{buildroot}%{_datadir}/applications/rustdesk.desktop
 install -Dm644 usr/share/rustdesk/files/rustdesk-link.desktop %{buildroot}%{_datadir}/applications/rustdesk-link.desktop
@@ -82,5 +87,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/rustdesk.*
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 1.5.5-2
+- Recommend the libraries loaded at runtime
+- Stop killing unrelated processes when the service stops
+
 * Sat Dec 26 2026 Malte Kiefer - 1.5.5-1
 - Initial packaging

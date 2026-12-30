@@ -10,7 +10,7 @@
 
 Name:           orca-ide
 Version:        1.4.328
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        IDE for running several coding agents in parallel
 License:        MIT
 URL:            https://orca.dev
@@ -66,6 +66,8 @@ chmod 4755 %{buildroot}/opt/Orca/chrome-sandbox
 # The upstream install script creates this link
 mkdir -p %{buildroot}%{_bindir}
 ln -s /opt/Orca/resources/bin/orca-ide %{buildroot}%{_bindir}/orca-ide
+# Without these files electron-updater cannot install the vendor package as root
+rm "%{buildroot}/opt/Orca/resources/package-type"
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
@@ -83,6 +85,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/orca-ide.png
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 1.4.328-2
+- Disable the built-in updater, updates come from this repository
+
 * Wed Dec 30 2026 Malte Kiefer - 1.4.328-1
 - Update to 1.4.328
 

@@ -10,7 +10,7 @@
 
 Name:           marktext
 Version:        0.24.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Markdown editor with live preview
 License:        MIT
 URL:            https://github.com/marktext/marktext
@@ -90,6 +90,9 @@ update-desktop-database %{_datadir}/applications &>/dev/null || :
 gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 update-mime-database %{_datadir}/mime &>/dev/null || :
 
+%posttrans
+[ -e %{_bindir}/marktext ] || ln -sf /opt/MarkText/marktext %{_bindir}/marktext || :
+
 %files
 %license LICENSE
 %{_bindir}/marktext
@@ -99,5 +102,8 @@ update-mime-database %{_datadir}/mime &>/dev/null || :
 %{_datadir}/mime/packages/marktext.xml
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 0.24.0-2
+- Keep the command when switching from the vendor package
+
 * Wed Dec 30 2026 Malte Kiefer - 0.24.0-1
 - Initial packaging

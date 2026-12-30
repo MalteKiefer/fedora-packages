@@ -10,7 +10,7 @@
 
 Name:           insomnia
 Version:        13.5.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        API client for REST, GraphQL and gRPC
 License:        Apache-2.0
 URL:            https://insomnia.rest
@@ -91,6 +91,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 update-desktop-database %{_datadir}/applications &>/dev/null || :
 gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 
+%posttrans
+[ -e %{_bindir}/insomnia ] || ln -sf /opt/Insomnia/insomnia %{_bindir}/insomnia || :
+
 %files
 %license LICENSE
 %{_bindir}/insomnia
@@ -99,5 +102,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 13.5.0-2
+- Keep the command when switching from the vendor package
+
 * Wed Dec 30 2026 Malte Kiefer - 13.5.0-1
 - Initial packaging

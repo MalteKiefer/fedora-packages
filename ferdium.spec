@@ -10,7 +10,7 @@
 
 Name:           ferdium
 Version:        7.2.3
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        All your messaging services in one window
 License:        Apache-2.0
 URL:            https://ferdium.org
@@ -77,6 +77,8 @@ rm -rf %{buildroot}/usr/lib/.build-id
 chmod -R u+w,go-w %{buildroot}
 mkdir -p %{buildroot}%{_bindir}
 ln -s /opt/Ferdium/ferdium %{buildroot}%{_bindir}/ferdium
+# Without these files electron-updater cannot install the vendor package as root
+rm "%{buildroot}/opt/Ferdium/resources/package-type"
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
@@ -86,6 +88,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 update-desktop-database %{_datadir}/applications &>/dev/null || :
 gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 
+%posttrans
+[ -e %{_bindir}/ferdium ] || ln -sf /opt/Ferdium/ferdium %{_bindir}/ferdium || :
+
 %files
 %license LICENSE
 %{_bindir}/ferdium
@@ -94,5 +99,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 7.2.3-2
+- Disable the built-in updater, updates come from this repository
+- Keep the command when switching from the vendor package
+
 * Tue Dec 29 2026 Malte Kiefer - 7.2.3-1
 - Initial packaging

@@ -15,7 +15,7 @@
 
 Name:           jdownloader2
 Version:        2.0
-Release:        24%{?dist}
+Release:        25%{?dist}
 Summary:        Java-based download manager for one-click hosting sites
 License:        GPL-3.0-or-later AND LicenseRef-JDownloader-Proprietary
 URL:            https://jdownloader.org/
@@ -52,6 +52,9 @@ launch, fetching JDownloader.jar into /opt/JDownloader.
 
 %prep
 %setup -q -n aur-%{aur_commit}
+# A broken download would stay as JDownloader.jar and never be fetched again
+sed -i 's|! curl -o JDownloader.jar \([^;]*\);|! { curl -fLo JDownloader.jar.part \1 \&\& mv JDownloader.jar.part JDownloader.jar; };|' functions.sh
+grep -q 'mv JDownloader.jar.part JDownloader.jar' functions.sh
 
 %build
 # Nothing to compile — ships scripts only.
@@ -148,6 +151,9 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 %{_unitdir}/jdownloader.service
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 2.0-25
+- Never keep a partly downloaded JAR
+
 * Thu Dec 24 2026 Malte Kiefer - 2.0-24
 - Create the jdownloader user required by the service and wrappers
 - Require curl and psmisc

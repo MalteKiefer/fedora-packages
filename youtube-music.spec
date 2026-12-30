@@ -10,7 +10,7 @@
 
 Name:           youtube-music
 Version:        3.12.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        YouTube Music desktop client with plugins
 License:        MIT
 URL:            https://github.com/pear-devs/pear-desktop
@@ -77,6 +77,8 @@ rm -rf %{buildroot}/usr/lib/.build-id
 chmod -R u+w,go-w %{buildroot}
 mkdir -p %{buildroot}%{_bindir}
 ln -s "/opt/YouTube Music/youtube-music" %{buildroot}%{_bindir}/youtube-music
+# Without these files electron-updater cannot install the vendor package as root
+rm "%{buildroot}/opt/YouTube Music/resources/package-type"
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
@@ -86,6 +88,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 update-desktop-database %{_datadir}/applications &>/dev/null || :
 gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 
+%posttrans
+[ -e %{_bindir}/youtube-music ] || ln -sf "/opt/YouTube Music/youtube-music" %{_bindir}/youtube-music || :
+
 %files
 %license LICENSE
 %{_bindir}/youtube-music
@@ -94,5 +99,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 3.12.1-2
+- Disable the built-in updater, updates come from this repository
+- Keep the command when switching from the vendor package
+
 * Tue Dec 29 2026 Malte Kiefer - 3.12.1-1
 - Initial packaging

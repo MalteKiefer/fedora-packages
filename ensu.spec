@@ -9,13 +9,13 @@
 
 Name:           ensu
 Version:        0.1.23
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Local LLM chat app by Ente
 License:        AGPL-3.0-only
 URL:            https://ente.io
 
-Source0:        https://github.com/ente-io/ente/releases/download/ensu-v%{version}/Ensu-%{version}-1.x86_64.rpm#/%{name}-%{version}.rpm
-Source1:        https://raw.githubusercontent.com/ente-io/ente/ensu-v%{version}/LICENSE#/%{name}-%{version}.LICENSE
+Source0:        https://github.com/ente/ente/releases/download/ensu-v%{version}/Ensu-%{version}-1.x86_64.rpm#/%{name}-%{version}.rpm
+Source1:        https://raw.githubusercontent.com/ente/ente/ensu-v%{version}/LICENSE#/%{name}-%{version}.LICENSE
 
 ExclusiveArch:  x86_64
 
@@ -48,6 +48,10 @@ cp -a root/. %{buildroot}/
 rm -rf %{buildroot}/usr/lib/.build-id
 # Nothing may be writable for other users
 chmod -R u+w,go-w %{buildroot}
+# Point the updater at a manifest that does not exist. Same length, so the binary stays intact
+export LC_ALL=C
+grep -qa 'release-info/ensu-desktop.json' %{buildroot}%{_bindir}/Ensu
+sed -i 's|release-info/ensu-desktop.json|release-info/none-desktop.json|g' %{buildroot}%{_bindir}/Ensu
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
@@ -65,5 +69,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 0.1.23-2
+- Disable the built-in updater, updates come from this repository
+- Follow the upstream move to the ente organisation
+
 * Wed Dec 30 2026 Malte Kiefer - 0.1.23-1
 - Initial packaging

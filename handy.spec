@@ -10,7 +10,7 @@
 
 Name:           handy
 Version:        0.10.3
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Offline speech-to-text application
 License:        MIT
 URL:            https://handy.computer
@@ -38,12 +38,17 @@ echo '3f018419d2efa734f0a9e355c406fa3cd8f8e49a640fd8570611f5f598ce83ee  %{SOURCE
 echo '3564e8ec14055ed54f896e8660a62627ea4fc3a1b64f72b798593df00e1f4edc  %{SOURCE1}' | sha256sum -c -
 rpm2cpio %{SOURCE0} | cpio -idm --quiet
 cp %{SOURCE1} LICENSE
+sed -i 's|^Exec=handy|Exec=env HANDY_DISABLE_UPDATER=1 handy|' usr/share/applications/Handy.desktop
+grep -q '^Exec=env HANDY_DISABLE_UPDATER=1 handy' usr/share/applications/Handy.desktop
 
 %build
 # Prebuilt, nothing to compile.
 
 %install
 cp -a usr %{buildroot}/
+# Also covers starts from a terminal, after the next login
+install -d %{buildroot}%{_prefix}/lib/environment.d
+echo 'HANDY_DISABLE_UPDATER=1' >%{buildroot}%{_prefix}/lib/environment.d/60-handy.conf
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
@@ -57,9 +62,13 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %license LICENSE
 %{_bindir}/handy
 /usr/lib/Handy
+%{_prefix}/lib/environment.d/60-handy.conf
 %{_datadir}/applications/Handy.desktop
 %{_datadir}/icons/hicolor/*/apps/handy.png
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 0.10.3-2
+- Disable the built-in updater, updates come from this repository
+
 * Fri Dec 25 2026 Malte Kiefer - 0.10.3-1
 - Initial packaging

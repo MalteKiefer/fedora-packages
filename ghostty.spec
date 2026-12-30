@@ -6,7 +6,7 @@
 
 Name:           ghostty
 Version:        1.4.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Fast terminal emulator with native UI
 License:        MIT
 URL:            https://ghostty.org
@@ -37,6 +37,8 @@ Ghostty is a terminal emulator that uses native UI and GPU acceleration.
 echo 'cb188ac6c3a8278d5fd7bfef15d8c017104c87f638b5560eb38024a71ae0f005  %{SOURCE0}' | sha256sum -c -
 echo '1cbe9df9f27e6b78d14ccbca43b6703a404ef79ef1c463de901d7f088d4e2026  %{SOURCE1}' | sha256sum -c -
 %setup -q -a 1
+# zig computes the hash of the content, it has to be the one the build asks for
+[ "$(ZIG_GLOBAL_CACHE_DIR="$PWD/zc" ./zig-x86_64-linux-%{zig_version}/zig fetch %{SOURCE2})" = "%{arocc_hash}" ]
 mkdir -p zig-pkg/%{arocc_hash}
 tar -xzf %{SOURCE2} --strip-components=1 -C zig-pkg/%{arocc_hash}
 
@@ -53,6 +55,8 @@ done
 
 %install
 cp -a stage/usr %{buildroot}/
+# ncurses-term owns this entry, xterm-ghostty stays
+rm %{buildroot}%{_datadir}/terminfo/g/ghostty
 # Static libraries are not shipped. Their member names carry paths, which
 # breaks strip in brp-strip-lto.
 find %{buildroot}%{_prefix} -name '*.a' -delete
@@ -65,5 +69,9 @@ find %{buildroot}%{_prefix} -name '*.a' -delete
 %{_includedir}/*
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 1.4.0-2
+- Drop the terminfo file ncurses-term owns
+- Verify the arocc source
+
 * Sun Dec 27 2026 Malte Kiefer - 1.4.0-1
 - Initial packaging

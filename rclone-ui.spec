@@ -7,7 +7,7 @@
 
 Name:           rclone-ui
 Version:        4.0.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Graphical interface for rclone
 License:        Apache-2.0
 URL:            https://github.com/rclone-ui/rclone-ui
@@ -22,6 +22,7 @@ BuildRequires:  tar
 
 Requires:       hicolor-icon-theme
 Requires:       rclone
+Conflicts:      rcui
 
 %description
 Rclone UI is a desktop front end for rclone. The command is rcui.
@@ -64,5 +65,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_docdir}/rcui
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 4.0.0-2
+- Conflict with the vendor package
+
 * Wed Dec 30 2026 Malte Kiefer - 4.0.0-1
 - Initial packaging

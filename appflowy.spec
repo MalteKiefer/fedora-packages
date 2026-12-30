@@ -10,7 +10,7 @@
 
 Name:           appflowy
 Version:        0.16.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Notes, wikis and projects in one workspace
 License:        AGPL-3.0-only
 URL:            https://appflowy.com
@@ -54,6 +54,8 @@ rm -rf %{buildroot}/usr/lib/.build-id
 chmod -R u+w,go-w %{buildroot}
 mkdir -p %{buildroot}%{_bindir}
 ln -s /usr/lib/AppFlowy/AppFlowy %{buildroot}%{_bindir}/appflowy
+# The desktop file starts AppFlowy
+ln -s /usr/lib/AppFlowy/AppFlowy %{buildroot}%{_bindir}/AppFlowy
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
@@ -66,11 +68,15 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %files
 %license LICENSE
 %{_bindir}/appflowy
+%{_bindir}/AppFlowy
 %{_prefix}/lib/AppFlowy
 %{_datadir}/applications/AppFlowy.desktop
 %{_datadir}/icons/hicolor/*/apps/*
 %{_metainfodir}/io.appflowy.AppFlowy.metainfo.xml
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 0.16.0-2
+- Fix the menu entry
+
 * Wed Dec 30 2026 Malte Kiefer - 0.16.0-1
 - Initial packaging

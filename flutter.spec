@@ -7,7 +7,7 @@
 
 Name:           flutter
 Version:        %{flutter_version}
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Google's UI toolkit for building natively compiled applications
 License:        BSD-3-Clause
 URL:            https://flutter.dev
@@ -41,6 +41,7 @@ Requires:       libstdc++-devel
 # Build dependencies (we only unpack, but rpmbuild still needs these)
 BuildRequires:  tar
 BuildRequires:  xz
+BuildRequires:  git
 
 # The SDK ships pre-built binaries – nothing to compile
 %global         debug_package %{nil}
@@ -64,6 +65,7 @@ Flutter writes into its SDK while it runs, so only members of the group
     sudo usermod -aG flutter $USER
 
 %prep
+echo '42e2c5ae1fb14b1653570b17d5f7b30d11cc3fb412d03e695ef8150bb8abf468  %{SOURCE0}' | sha256sum -c -
 %setup -q -n flutter
 
 %build
@@ -145,6 +147,9 @@ fi
 %{_sysconfdir}/profile.d/flutter.sh
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 3.50.4-2
+- Verify the source checksum
+
 * Thu Dec 24 2026 Malte Kiefer - 3.50.4-1
 - Update to Flutter 3.50.4 (Dart 3.14.4)
 - Make the SDK writable for the group flutter instead of everyone

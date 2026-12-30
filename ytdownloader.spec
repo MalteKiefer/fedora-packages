@@ -10,7 +10,7 @@
 
 Name:           ytdownloader
 Version:        4.3.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Download videos and audio from many sites
 License:        GPL-3.0-only
 URL:            https://ytdn.netlify.app
@@ -87,6 +87,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 update-desktop-database %{_datadir}/applications &>/dev/null || :
 gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 
+%posttrans
+[ -e %{_bindir}/ytdownloader ] || ln -sf /opt/YTDownloader/ytdownloader %{_bindir}/ytdownloader || :
+
 %files
 %license LICENSE
 %{_bindir}/ytdownloader
@@ -95,5 +98,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 4.3.0-2
+- Keep the command when switching from the vendor package
+
 * Wed Dec 30 2026 Malte Kiefer - 4.3.0-1
 - Initial packaging

@@ -10,7 +10,7 @@
 
 Name:           super-productivity
 Version:        20.4.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        To-do list and time tracker
 License:        MIT
 URL:            https://super-productivity.com
@@ -51,6 +51,7 @@ Requires:       nss
 Requires:       pango
 Requires:       systemd-libs
 Requires:       xdg-utils
+Conflicts:      superProductivity
 
 %description
 Super Productivity is a to-do list, time tracker and daily planner.
@@ -86,6 +87,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 update-desktop-database %{_datadir}/applications &>/dev/null || :
 gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 
+%posttrans
+[ -e %{_bindir}/superproductivity ] || ln -sf "/opt/Super Productivity/superproductivity" %{_bindir}/superproductivity || :
+
 %files
 %license LICENSE
 %{_bindir}/superproductivity
@@ -94,5 +98,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 20.4.0-2
+- Conflict with the vendor package
+- Keep the command when switching from the vendor package
+
 * Tue Dec 29 2026 Malte Kiefer - 20.4.0-1
 - Initial packaging

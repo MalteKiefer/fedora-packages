@@ -11,7 +11,7 @@
 
 Name:           kelivo
 Version:        1.3.11
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        LLM chat client
 License:        AGPL-3.0-only
 URL:            https://github.com/Chevey339/kelivo
@@ -53,6 +53,7 @@ Requires:       libkeybinder-3.0.so.0()(64bit)
 Requires:       libpango-1.0.so.0()(64bit)
 Requires:       libpangocairo-1.0.so.0()(64bit)
 Requires:       libsecret-1.so.0()(64bit)
+Requires:       pulseaudio-utils
 
 %description
 Kelivo is a chat client for large language models, repackaged from the
@@ -94,5 +95,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 1.3.11-2
+- Require pulseaudio-utils
+
 * Tue Dec 29 2026 Malte Kiefer - 1.3.11-1
 - Initial packaging
