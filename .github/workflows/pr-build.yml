@@ -38,6 +38,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Downloads the vendors' metadata and compares signatures and checksums with the specs
+      - name: Verify the updater against the vendors
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff --quiet "${BASE_SHA}...HEAD" -- ci/update.py && exit 0
+          sudo apt-get update -q && sudo apt-get install -y -q minisign
+          python3 ci/update.py --verify
+
       - id: select
         env:
           MANUAL_SPECS: ${{ github.event.inputs.specs }}
