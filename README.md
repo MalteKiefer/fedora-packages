@@ -40,6 +40,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 
 | Package | Description | License |
 |---|---|---|
+| [`cc-switch`](https://github.com/farion1231/cc-switch) | Configuration manager for AI coding tools | MIT |
 | [`chatgpt-desktop`](https://chatgpt.com/download) | ChatGPT desktop app | Proprietary |
 | [`cherry-studio`](https://cherry-ai.com) | Client for several AI model providers | AGPL-3.0-only |
 | [`claude-code`](https://github.com/anthropics/claude-code) | Agentic coding tool for the terminal | Proprietary |
@@ -48,6 +49,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 | [`handy`](https://handy.computer) | Offline speech to text | MIT |
 | [`kelivo`](https://github.com/Chevey339/kelivo) | LLM chat client | AGPL-3.0-only |
 | [`lumo`](https://lumo.proton.me) | Desktop client for Proton's AI assistant | GPL-3.0-only |
+| [`opencode-desktop`](https://opencode.ai) | Desktop app of the opencode AI coding agent (`opencode`) | MIT |
 | [`openidea`](https://github.com/l0ng-ai/openidea) | IDE for running several coding agents in parallel | Apache-2.0 |
 | [`orca-ide`](https://orca.dev) | IDE for running several coding agents in parallel | MIT |
 
@@ -55,6 +57,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 
 | Package | Description | License |
 |---|---|---|
+| [`electerm`](https://electerm.html5beta.com) | Terminal with SSH, SFTP and serial client | MIT |
 | [`ghostty`](https://ghostty.org) | Fast terminal emulator with native UI | MIT |
 | [`motty`](https://motty.page) | SSH, SFTP, VNC and RDP client | Apache-2.0 |
 | [`rio`](https://rioterm.com) | Hardware accelerated terminal emulator | MIT |
@@ -68,6 +71,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 | Package | Description | License |
 |---|---|---|
 | [`clash-verge`](https://www.clashverge.dev) | Proxy client based on Mihomo | GPL-3.0-only |
+| [`hiddify`](https://hiddify.com) | Proxy client based on sing-box | GPL-3.0-only |
 | [`proton-authenticator`](https://proton.me/authenticator) | 2FA app with sync and backup | GPL-3.0-or-later |
 | [`proton-pass`](https://proton.me/pass) | Password manager | GPL-3.0-or-later AND MIT |
 | [`protonmail-bridge`](https://proton.me/mail/bridge) | Local IMAP and SMTP bridge for Proton Mail | GPL-3.0-or-later |
@@ -88,6 +92,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 | [`serverbox`](https://github.com/lollipopkit/ServerBox) | Server monitoring with SSH and SFTP | AGPL-3.0-only |
 | [`teledrive`](https://github.com/Mahmud0808/TeleDrive) | Telegram channel as cloud drive | Apache-2.0 |
 | [`throne`](https://throneproj.github.io) | Proxy configuration manager (sing-box) | GPL-3.0-or-later |
+| [`vesktop`](https://vesktop.dev) | Discord client with Vencord preinstalled | GPL-3.0-or-later |
 
 ### Desktop and development
 
@@ -95,14 +100,18 @@ Most packages repackage the official upstream release with a pinned checksum.
 |---|---|---|
 | [`aeri`](https://aerimusic.app) | YouTube Music client (`ytm-rs`) | GPL-3.0-only |
 | [`anytype`](https://anytype.io) | Local-first knowledge base | Any Source Available 1.0 |
+| [`balena-etcher`](https://etcher.balena.io) | Write OS images to USB drives | Apache-2.0 |
 | [`bruno`](https://www.usebruno.com) | API client | MIT |
 | [`drawio`](https://www.drawio.com) | Diagram editor | GPL-3.0-only |
 | [`flutter`](https://flutter.dev) | Flutter SDK including Dart | BSD-3-Clause |
 | [`gopeed`](https://gopeed.com) | Download manager | GPL-3.0-only |
 | [`heroic`](https://heroicgameslauncher.com) | Launcher for Epic, GOG and Amazon games | GPL-3.0-only |
 | [`jdownloader2`](https://jdownloader.org) | Download manager | GPL-3.0-or-later AND Proprietary |
+| [`marktext`](https://github.com/marktext/marktext) | Markdown editor with live preview | MIT |
 | [`obsidian`](https://obsidian.md) | Markdown knowledge base | Proprietary |
+| [`siyuan`](https://b3log.org/siyuan) | Personal knowledge base and notes | AGPL-3.0-only |
 | [`super-productivity`](https://super-productivity.com) | To-do list and time tracker (`superproductivity`) | MIT |
+| [`yaak`](https://yaak.app) | API client (`yaak-app-client`) | MIT |
 | [`youtube-music`](https://github.com/pear-devs/pear-desktop) | Pear Desktop, a YouTube Music client | MIT |
 | [`zen-browser`](https://zen-browser.app) | Firefox based web browser | MPL-2.0 |
 

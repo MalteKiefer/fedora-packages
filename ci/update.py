@@ -67,6 +67,15 @@ REPACKS = {
     "heroic": ("Heroic-Games-Launcher/HeroicGamesLauncher", "v", "Heroic-{v}-linux-x86_64.rpm"),
     "super-productivity": ("super-productivity/super-productivity", "v", "superProductivity-x86_64.rpm"),
     "youtube-music": ("pear-devs/pear-desktop", "v", "youtube-music-{v}.x86_64.rpm"),
+    "opencode-desktop": ("anomalyco/opencode", "v", "opencode-desktop-linux-x86_64.rpm"),
+    "cc-switch": ("farion1231/cc-switch", "v", "CC-Switch-v{v}-Linux-x86_64.rpm"),
+    "siyuan": ("siyuan-note/siyuan", "v", "siyuan-{v}-linux.rpm"),
+    "vesktop": ("Vencord/Vesktop", "v", "vesktop-{v}.x86_64.rpm"),
+    "yaak": ("mountain-loop/yaak", "v", "yaak-{v}-1.x86_64.rpm"),
+    "electerm": ("electerm/electerm", "v", "electerm-{v}-linux-x86_64.rpm"),
+    "marktext": ("marktext/marktext", "v", "marktext-linux-{v}.rpm"),
+    "hiddify": ("hiddify/hiddify-app", "v", "Hiddify-rpm-x64.rpm"),
+    "balena-etcher": ("balena-io/etcher", "v", "balena-etcher-{v}-1.x86_64.rpm"),
 }
 
 # License file in the source repository, if it is not called LICENSE
@@ -76,6 +85,7 @@ LICENSE_FILES = {
     "ferdium": "LICENSE.md",
     "heroic": "COPYING",
     "youtube-music": "license",
+    "hiddify": "LICENSE.md",
 }
 
 
@@ -216,6 +226,15 @@ SOURCES = {
     "tutanota-desktop": tutanota,
     "flutter": flutter,
     "epson-inkjet-printer-escpr": escpr,
+    "opencode-desktop": lambda: (github_latest("anomalyco/opencode"), None),
+    "cc-switch": lambda: (github_latest("farion1231/cc-switch"), None),
+    "siyuan": lambda: (github_latest("siyuan-note/siyuan"), None),
+    "vesktop": lambda: (github_latest("Vencord/Vesktop"), None),
+    "yaak": lambda: (github_latest("mountain-loop/yaak"), None),
+    "electerm": lambda: (github_latest("electerm/electerm"), None),
+    "marktext": lambda: (github_latest("marktext/marktext"), None),
+    "hiddify": lambda: (github_latest("hiddify/hiddify-app"), None),
+    "balena-etcher": lambda: (github_latest("balena-io/etcher"), None),
 }
 # Vendor drivers whose source cannot be fetched by a runner: report only
 MANUAL = ["epson-inkjet-printer-escpr2"]
