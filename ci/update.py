@@ -305,6 +305,10 @@ def latest(repo, prefix):
 SOURCES = {name: functools.partial(latest, repo, prefix) for name, (repo, prefix, _) in REPACKS.items()}
 SOURCES.update({
     "kelivo": kelivo,
+    # Anytype publishes alpha and beta builds as ordinary releases, their tags have a suffix
+    "anytype": lambda: (github_tagged("anyproto/anytype-ts", "v"), None),
+    # The GitHub release comes before Proton releases it for Linux
+    "protonmail-bridge": functools.partial(proton, "bridge/linux/x86/v1"),
     "claude-code": claude_code,
     "claude-desktop": claude_desktop,
     "chatgpt-desktop": chatgpt,
@@ -418,14 +422,19 @@ def ghostty_checksum(version):
     return hashlib.sha256(data).hexdigest()
 
 
+# Oldest release the packages are built for
+OLDEST_FEDORA = 43
+
+
 def veracrypt_builds(name, version):
-    """The two newest Fedora releases upstream built this version for."""
+    """The two oldest supported Fedora releases upstream built this version for."""
     assets = github_api(f"repos/veracrypt/VeraCrypt/releases/tags/VeraCrypt_{version}")["assets"]
     pattern = rf"{name}-{re.escape(version)}-Fedora-(\d+)-x86_64\.rpm"
-    builds = sorted(int(m.group(1)) for a in assets if (m := re.fullmatch(pattern, a["name"])))
-    if not builds:
-        raise RuntimeError(f"no Fedora RPM of {name} {version}")
-    return builds[-2] if len(builds) > 1 else builds[-1], builds[-1]
+    builds = sorted(int(m.group(1)) for a in assets if (m := re.fullmatch(pattern, a["name"])) and int(m.group(1)) >= OLDEST_FEDORA)
+    # Without it the oldest chroot would unpack the binary of a newer release
+    if not builds or builds[0] != OLDEST_FEDORA:
+        raise RuntimeError(f"no Fedora {OLDEST_FEDORA} RPM of {name} {version}")
+    return builds[0], builds[1] if len(builds) > 1 else builds[0]
 
 
 def veracrypt_checksum(url):

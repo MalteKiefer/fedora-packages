@@ -7,7 +7,7 @@
 
 Name:           cc-switch
 Version:        4.0.66
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Configuration manager for AI coding tools
 License:        MIT
 URL:            https://github.com/farion1231/cc-switch
@@ -47,6 +47,15 @@ cp -a root/. %{buildroot}/
 rm -rf %{buildroot}/usr/lib/.build-id
 # Nothing may be writable for other users
 chmod -R u+w,go-w %{buildroot}
+# The built-in updater installs the vendor RPM as root. Replacements keep the length.
+# The fallback is an old manifest, so the app reports no update instead of an error.
+bin=%{buildroot}%{_bindir}/cc-switch
+grep -qaF "https://dl.ccswitch.io/latest.json" "$bin"
+LC_ALL=C sed -i "s|https://dl\.ccswitch\.io/latest\.json|https://ccswit.invalid/latest.json|g" "$bin"
+if grep -qaF "https://dl.ccswitch.io/latest.json" "$bin"; then exit 1; fi
+grep -qaF "releases/latest/download/latest.json" "$bin"
+LC_ALL=C sed -i "s|releases/latest/download/latest\.json|releases/download/v4.0.0/latest.json|g" "$bin"
+if grep -qaF "releases/latest/download/latest.json" "$bin"; then exit 1; fi
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
@@ -63,6 +72,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 4.0.66-2
+- Disable the built-in updater, it installed the vendor RPM over this package
+
 * Thu Dec 31 2026 Malte Kiefer - 4.0.66-1
 - Update to 4.0.66
 

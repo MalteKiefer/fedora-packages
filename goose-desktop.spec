@@ -10,7 +10,7 @@
 
 Name:           goose-desktop
 Version:        1.64.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Desktop app of the goose AI agent
 License:        Apache-2.0
 URL:            https://github.com/aaif-goose/goose
@@ -51,6 +51,7 @@ Requires:       nss
 Requires:       pango
 Requires:       systemd-libs
 Requires:       xdg-utils
+Conflicts:      Goose
 
 %description
 goose is an AI agent. The command is goose-desktop, Fedora's goose package is a different program.
@@ -96,5 +97,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_docdir}/Goose
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 1.64.0-2
+- Conflict with the vendor package
+
 * Wed Dec 30 2026 Malte Kiefer - 1.64.0-1
 - Initial packaging

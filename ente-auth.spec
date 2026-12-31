@@ -10,7 +10,7 @@
 
 Name:           ente-auth
 Version:        4.4.27
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        End-to-end encrypted 2FA authenticator
 License:        AGPL-3.0-only
 URL:            https://ente.io/auth
@@ -31,6 +31,7 @@ Requires:       libcurl.so.4()(64bit)
 Requires:       polkit
 Requires:       sqlite-libs
 Requires:       xdg-user-dirs
+Conflicts:      enteauth
 
 %description
 Ente Auth stores and syncs one time password secrets. The command is enteauth.
@@ -74,6 +75,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/polkit-1/actions/com.ente.auth.policy
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 4.4.27-3
+- Conflict with the vendor package
+
 * Wed Dec 30 2026 Malte Kiefer - 4.4.27-2
 - Follow the upstream move to the ente organisation
 

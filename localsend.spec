@@ -10,7 +10,7 @@
 
 Name:           localsend
 Version:        1.19.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Send files to nearby devices over the local network
 License:        Apache-2.0
 URL:            https://localsend.org
@@ -45,6 +45,7 @@ Requires:       libharfbuzz.so.0()(64bit)
 Requires:       libpango-1.0.so.0()(64bit)
 Requires:       libpangocairo-1.0.so.0()(64bit)
 Requires:       libz.so.1()(64bit)
+Conflicts:      localsend_app
 
 %description
 LocalSend shares files and messages with nearby devices without a server,
@@ -86,5 +87,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/pixmaps/localsend_app.png
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 1.19.1-2
+- Conflict with the vendor package
+
 * Tue Dec 29 2026 Malte Kiefer - 1.19.1-1
 - Initial packaging

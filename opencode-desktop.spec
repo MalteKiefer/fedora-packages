@@ -7,7 +7,7 @@
 
 Name:           opencode-desktop
 Version:        2.7.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Desktop app of the opencode AI coding agent
 License:        MIT
 URL:            https://opencode.ai
@@ -44,6 +44,7 @@ Requires:       pango
 Requires:       pulseaudio-libs
 Requires:       vulkan-loader
 Requires:       xdg-utils
+Conflicts:      opencode
 
 %description
 OpenCode Desktop, an AI coding agent. The command is opencode.
@@ -88,5 +89,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_docdir}/opencode
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 2.7.0-2
+- Conflict with the vendor package
+
 * Wed Dec 30 2026 Malte Kiefer - 2.7.0-1
 - Initial packaging

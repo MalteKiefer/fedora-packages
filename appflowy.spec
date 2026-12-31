@@ -10,7 +10,7 @@
 
 Name:           appflowy
 Version:        0.16.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Notes, wikis and projects in one workspace
 License:        AGPL-3.0-only
 URL:            https://appflowy.com
@@ -28,6 +28,7 @@ Requires:       hicolor-icon-theme
 Requires:       libGLESv2.so.2()(64bit)
 Requires:       xdg-user-dirs
 Requires:       xdg-utils
+Conflicts:      AppFlowy
 
 %description
 AppFlowy is a workspace for notes, documents and tasks.
@@ -75,6 +76,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_metainfodir}/io.appflowy.AppFlowy.metainfo.xml
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 0.16.0-3
+- Conflict with the vendor package
+
 * Wed Dec 30 2026 Malte Kiefer - 0.16.0-2
 - Fix the menu entry
 

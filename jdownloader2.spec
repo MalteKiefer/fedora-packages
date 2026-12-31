@@ -15,7 +15,7 @@
 
 Name:           jdownloader2
 Version:        2.0
-Release:        25%{?dist}
+Release:        26%{?dist}
 Summary:        Java-based download manager for one-click hosting sites
 License:        GPL-3.0-or-later AND LicenseRef-JDownloader-Proprietary
 URL:            https://jdownloader.org/
@@ -42,6 +42,7 @@ Requires:       psmisc
 Requires(pre):  shadow-utils
 
 Suggests:       phantomjs
+Requires:       procps-ng
 
 %description
 JDownloader 2 is a Java-based download manager for one-click hosting
@@ -113,7 +114,7 @@ exit 0
 %systemd_post jdownloader.service
 # Apply group-writable setgid permissions now that the group exists.
 chown root:jdownloader /opt/JDownloader 2>/dev/null || :
-chmod 2775 /opt/JDownloader 2>/dev/null || :
+chmod 2770 /opt/JDownloader 2>/dev/null || :
 # Refresh mime + icon caches
 touch --no-create %{_datadir}/icons/hicolor &>/dev/null || :
 update-mime-database %{_datadir}/mime &>/dev/null || :
@@ -152,6 +153,10 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 %{_unitdir}/jdownloader.service
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 2.0-26
+- Hide the installation and its MyJDownloader login from other users
+- Require procps-ng for JDownloaderHeadlessCtl
+
 * Wed Dec 30 2026 Malte Kiefer - 2.0-25
 - Never keep a partly downloaded JAR
 - Verify the source checksum

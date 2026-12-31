@@ -46,8 +46,8 @@ Most packages repackage the official upstream release with a pinned checksum.
 | [`claude-code`](https://github.com/anthropics/claude-code) | Agentic coding tool for the terminal (`claude`) | Proprietary |
 | [`claude-desktop`](https://claude.com/download) | Claude desktop app | Proprietary |
 | [`ensu`](https://ente.io) | Local LLM chat app by Ente (`Ensu`) | AGPL-3.0-only |
-| [`goose-desktop`](https://github.com/aaif-goose/goose) | Desktop app of the goose AI agent | Apache-2.0 |
-| [`goose-desktop-vulkan`](https://github.com/aaif-goose/goose) | Desktop app of the goose AI agent with Vulkan | Apache-2.0 |
+| [`goose-desktop`](https://github.com/aaif-goose/goose) | Desktop app of the goose AI agent (`goose-desktop`) | Apache-2.0 |
+| [`goose-desktop-vulkan`](https://github.com/aaif-goose/goose) | Desktop app of the goose AI agent with Vulkan (`goose-desktop`) | Apache-2.0 |
 | [`grok-build`](https://github.com/xai-org/grok-build) | xAI coding agent for the terminal (`grok`) | Apache-2.0 |
 | [`handy`](https://handy.computer) | Offline speech to text | MIT |
 | [`kelivo`](https://github.com/Chevey339/kelivo) | LLM chat client | AGPL-3.0-only |
@@ -64,7 +64,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 | [`ghostty`](https://ghostty.org) | Fast terminal emulator with native UI | MIT |
 | [`motty`](https://motty.page) | SSH, SFTP, VNC and RDP client | Apache-2.0 |
 | [`rio`](https://rioterm.com) | Hardware accelerated terminal emulator | MIT |
-| [`rio-x11`](https://rioterm.com) | Hardware accelerated terminal emulator, X11 build | MIT |
+| [`rio-x11`](https://rioterm.com) | Hardware accelerated terminal emulator, X11 build (`rio`) | MIT |
 | [`starship`](https://starship.rs) | Cross shell prompt | ISC |
 | [`tabby`](https://tabby.sh) | Terminal with SSH and serial client | MIT |
 | [`waveterm`](https://waveterm.dev) | Terminal with inline previews and editor | Apache-2.0 |
@@ -76,7 +76,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 |---|---|---|
 | [`clash-verge`](https://www.clashverge.dev) | Proxy client based on Mihomo | GPL-3.0-only |
 | [`ente-auth`](https://ente.io/auth) | End-to-end encrypted 2FA authenticator (`enteauth`) | AGPL-3.0-only |
-| [`flclash`](https://github.com/concord-net/FlClash) | Proxy client based on ClashMeta (`FlClash`) | GPL-3.0-only |
+| [`flclash`](https://github.com/concord-net/FlClash) | Proxy client based on the Concord core (`FlClash`) | GPL-3.0-only |
 | [`hiddify`](https://hiddify.com) | Proxy client based on sing-box | Hiddify Extended GPL 3.0 |
 | [`ipscan`](https://angryip.org) | Angry IP Scanner, a network scanner | GPL-2.0-or-later |
 | [`proton-authenticator`](https://proton.me/authenticator) | 2FA app with sync and backup | GPL-3.0-or-later |
@@ -195,18 +195,25 @@ sudo usermod -aG sniffnet "$USER"
 **veracrypt and veracrypt-console.** Install one of the two, they conflict.
 Dismount all volumes before removing them.
 
-**Coming from a vendor package.** `cherry-studio`, `drawio`, `openidea`,
-`rclone-ui`, `siyuan`, `super-productivity` and `tabby` conflict with the
-package of the vendor, which has a different name. Remove that one first, or
-use `dnf swap`.
+**Coming from a vendor package.** `aeri`, `appflowy`, `chatgpt-desktop`,
+`cherry-studio`, `drawio`, `ente-auth`, `ente-photos`, `flclash`,
+`goose-desktop`, `goose-desktop-vulkan`, `localsend`, `mqttx`,
+`opencode-desktop`, `openidea`, `rclone-ui`, `rio`, `rio-x11`, `siyuan`,
+`super-productivity` and `tabby` conflict with the package of the vendor,
+which has a different name. Remove that one first, or use `dnf swap`.
 
 **Command names.** `aeri` installs `ytm-rs`, `grok-build` installs `grok`.
 `orca-ide` is named like upstream, because `orca` is the screen reader in Fedora.
 
 **Updaters.** Updates come through `dnf`. Built-in updaters are disabled where
-the package allows it. `nuclear`, `tabby` and `zettlr` can still announce new
-versions: turn the check off in their settings and do not install an update
-from inside the app.
+the package allows it. `obsidian` and `protonmail-bridge` still update
+themselves by default: turn automatic updates off in their settings (bridge
+command line: `updates autoupdates disable`). Never run `mqttx-cli update`. Other apps, for
+example `aeri`, `ente-auth`, `flclash`, `gopeed`, `heroic`, `kelivo`,
+`mattermost-desktop`, `mongodb-compass`, `mongodb-compass-readonly`, `mqttx`,
+`nuclear`, `proton-authenticator`, `tabby`, `ytdownloader` and `zettlr`, can
+still announce new versions: turn the check off where the app has a setting for
+it and do not install the offered download.
 
 ## Automation
 
@@ -231,7 +238,9 @@ A new package needs:
 3. An entry in `SOURCES` of [`ci/update.py`](ci/update.py) so new versions are
    detected, plus a checksum rule. `REPACKS` covers a GitHub release asset as
    `Source0` with the license of the repository as `Source1`. Anything else needs
-   its own branch in `apply()`.
+   its own branch in `apply()`. Add the package to `LICENSE_FILES` if the
+   license file is not called `LICENSE`, or to `NO_LICENSE` if the spec has no
+   `Source1`.
 4. A row in the package table above.
 
 To build a package like the CI does, run this as root in a disposable Fedora
