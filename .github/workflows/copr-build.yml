@@ -152,7 +152,8 @@ jobs:
             # Exactly one SRPM, and it has to be the package of this spec: the job
             # that built it ran code from the spec file
             shopt -s nullglob
-            files=("srpms/srpm-${spec}"/*.src.rpm)
+            # A single artifact is unpacked without its subdirectory
+            files=("srpms/srpm-${spec}"/*.src.rpm srpms/*.src.rpm)
             shopt -u nullglob
             if [ "${#files[@]}" -ne 1 ] || [ "$(rpm -qp --qf '%{NAME}' "${files[0]}")" != "${spec%.spec}" ]; then
               echo "::error::No usable SRPM for ${spec}"
