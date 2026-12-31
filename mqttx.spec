@@ -10,7 +10,7 @@
 
 Name:           mqttx
 Version:        1.14.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        MQTT 5.0 desktop client
 License:        Apache-2.0
 URL:            https://mqttx.app
@@ -51,6 +51,7 @@ Requires:       nss
 Requires:       pango
 Requires:       systemd-libs
 Requires:       xdg-utils
+Conflicts:      MQTTX
 
 %description
 MQTTX is a desktop client for MQTT brokers.
@@ -86,6 +87,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 update-desktop-database %{_datadir}/applications &>/dev/null || :
 gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 
+%posttrans
+[ -e %{_bindir}/mqttx ] || ln -sf /opt/MQTTX/mqttx %{_bindir}/mqttx || :
+
 %files
 %license LICENSE
 %{_bindir}/mqttx
@@ -94,5 +98,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 1.14.1-2
+- Conflict with the vendor package, restore the command after replacing it
+
 * Wed Dec 30 2026 Malte Kiefer - 1.14.1-1
 - Initial packaging

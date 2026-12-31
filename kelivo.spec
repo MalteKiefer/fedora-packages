@@ -11,7 +11,7 @@
 
 Name:           kelivo
 Version:        1.3.11
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        LLM chat client
 License:        AGPL-3.0-only
 URL:            https://github.com/Chevey339/kelivo
@@ -54,6 +54,7 @@ Requires:       libpango-1.0.so.0()(64bit)
 Requires:       libpangocairo-1.0.so.0()(64bit)
 Requires:       libsecret-1.so.0()(64bit)
 Requires:       pulseaudio-utils
+Requires:       gstreamer1-plugins-good
 
 %description
 Kelivo is a chat client for large language models, repackaged from the
@@ -78,6 +79,8 @@ cp -a root/. %{buildroot}/
 rm -rf %{buildroot}/usr/lib/.build-id
 # Nothing may be writable for other users
 chmod -R u+w,go-w %{buildroot}
+# Marker that makes the app download and open the vendor RPM
+rm %{buildroot}/opt/kelivo/kelivo-package-format
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
@@ -95,6 +98,10 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 1.3.11-3
+- Disable the in-app installation of the vendor RPM
+- Require gstreamer1-plugins-good
+
 * Wed Dec 30 2026 Malte Kiefer - 1.3.11-2
 - Require pulseaudio-utils
 

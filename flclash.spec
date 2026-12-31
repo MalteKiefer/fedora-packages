@@ -10,8 +10,8 @@
 
 Name:           flclash
 Version:        0.9.7
-Release:        2%{?dist}
-Summary:        Proxy client based on ClashMeta
+Release:        3%{?dist}
+Summary:        Proxy client based on the Concord core
 License:        GPL-3.0-only
 URL:            https://github.com/concord-net/FlClash
 
@@ -26,6 +26,7 @@ BuildRequires:  tar
 Requires:       hicolor-icon-theme
 # Flutter loads OpenGL ES at runtime
 Requires:       libGLESv2.so.2()(64bit)
+Conflicts:      FlClash
 
 %description
 FlClash is a graphical proxy client. The command is FlClash.
@@ -73,6 +74,9 @@ fi
 %{_datadir}/pixmaps/FlClash.png
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 0.9.7-3
+- Conflict with the vendor package
+
 * Wed Dec 30 2026 Malte Kiefer - 0.9.7-2
 - Reload systemd after removing the helper service
 

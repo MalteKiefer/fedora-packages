@@ -9,7 +9,7 @@
 
 Name:           chatgpt-desktop
 Version:        26.1218.102019
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        ChatGPT desktop app
 License:        LicenseRef-OpenAI-Proprietary
 URL:            https://chatgpt.com/download
@@ -59,6 +59,7 @@ Requires:       xdg-utils
 Requires:       xz
 
 Recommends:     git
+Conflicts:      chatgpt
 
 %description
 Official ChatGPT desktop application by OpenAI, repackaged from the
@@ -96,6 +97,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/doc/chatgpt
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 26.1218.102019-2
+- Conflict with the vendor package
+
 * Mon Dec 28 2026 Malte Kiefer - 26.1218.102019-1
 - Update to 26.1218.102019
 

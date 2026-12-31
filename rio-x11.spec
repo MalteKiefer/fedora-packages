@@ -7,7 +7,7 @@
 
 Name:           rio-x11
 Version:        0.6.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Hardware-accelerated terminal emulator, X11 build
 License:        MIT
 URL:            https://rioterm.com
@@ -31,6 +31,7 @@ Requires:       libxkbcommon.so.0()(64bit)
 Conflicts:      python3-rasterio
 # Same command, one of the two
 Conflicts:      rio
+Conflicts:      rioterm
 
 %description
 Rio is a terminal emulator rendering on the GPU. This is the X11 build, it replaces the
@@ -67,5 +68,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/scalable/apps/rio.svg
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 0.6.1-2
+- Conflict with the vendor package
+
 * Thu Dec 31 2026 Malte Kiefer - 0.6.1-1
 - Initial packaging

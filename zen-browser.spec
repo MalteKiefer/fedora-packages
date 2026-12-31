@@ -9,7 +9,7 @@
 
 Name:           zen-browser
 Version:        1.28b
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Firefox based web browser
 License:        MPL-2.0
 URL:            https://zen-browser.app
@@ -42,6 +42,7 @@ Requires:       libXtst
 Requires:       pango
 Recommends:     libva
 Recommends:     pipewire-libs
+Requires:       libX11-xcb
 
 %description
 Zen Browser is a Firefox based web browser, repackaged from the release
@@ -72,7 +73,7 @@ cat > %{buildroot}%{_datadir}/applications/zen-browser.desktop <<'END'
 Type=Application
 Name=Zen Browser
 GenericName=Web Browser
-Exec=zen-browser %%u
+Exec=/opt/zen/zen %%u
 Icon=zen-browser
 Categories=Network;WebBrowser;
 MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
@@ -96,5 +97,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/zen-browser.png
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 1.28b-2
+- Start the real executable so Zen detects itself as default browser
+- Require libX11-xcb
+
 * Sat Dec 26 2026 Malte Kiefer - 1.28b-1
 - Initial packaging

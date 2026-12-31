@@ -10,7 +10,7 @@
 
 Name:           goose-desktop-vulkan
 Version:        1.64.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Desktop app of the goose AI agent, Vulkan build
 License:        Apache-2.0
 URL:            https://github.com/aaif-goose/goose
@@ -54,6 +54,7 @@ Requires:       vulkan-loader
 Requires:       xdg-utils
 # Same files, one of the two
 Conflicts:      goose-desktop
+Conflicts:      Goose
 
 %description
 goose is an AI agent, built with Vulkan for local models on the GPU. The command
@@ -100,5 +101,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_docdir}/Goose
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 1.64.0-2
+- Conflict with the vendor package
+
 * Thu Dec 31 2026 Malte Kiefer - 1.64.0-1
 - Initial packaging

@@ -10,7 +10,7 @@
 
 Name:           rustdesk
 Version:        1.5.5
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Remote desktop client and server
 License:        AGPL-3.0-only
 URL:            https://rustdesk.com
@@ -76,6 +76,19 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 update-desktop-database %{_datadir}/applications &>/dev/null || :
 gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 
+%posttrans
+unit=%{_sysconfdir}/systemd/system/rustdesk.service
+# Only the vendor's copy, recognised by its unpatched stop command
+if grep -qsF 'pkill -f "rustdesk --"' "$unit"; then
+    enabled=$(systemctl is-enabled rustdesk.service 2>/dev/null || :)
+    rm -f "$unit"
+    systemctl daemon-reload &>/dev/null || :
+    if [ "$enabled" = enabled ]; then
+        systemctl reenable rustdesk.service &>/dev/null || :
+    fi
+    systemctl try-restart rustdesk.service &>/dev/null || :
+fi
+
 %files
 %license LICENSE
 %{_bindir}/rustdesk
@@ -87,6 +100,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/rustdesk.*
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 1.5.5-3
+- Remove the unit copy left by the vendor package
+
 * Wed Dec 30 2026 Malte Kiefer - 1.5.5-2
 - Recommend the libraries loaded at runtime
 - Stop killing unrelated processes when the service stops

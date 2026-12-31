@@ -7,7 +7,7 @@
 
 Name:           yaak
 Version:        2026.9.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        API client for REST, GraphQL and gRPC
 License:        MIT
 URL:            https://yaak.app
@@ -45,6 +45,11 @@ cp -a root/. %{buildroot}/
 rm -rf %{buildroot}/usr/lib/.build-id
 # Nothing may be writable for other users
 chmod -R u+w,go-w %{buildroot}
+# The built-in updater installs the vendor RPM as root. Replacement keeps the length.
+bin=%{buildroot}%{_bindir}/yaak-app-client
+grep -qaF "https://update.yaak.app/check/" "$bin"
+LC_ALL=C sed -i "s|https://update\.yaak\.app/check/|https://updates.invalid/check/|g" "$bin"
+! grep -qaF "https://update.yaak.app/check/" "$bin"
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
@@ -63,5 +68,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_metainfodir}/app.yaak.Yaak.metainfo.xml
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 2026.9.1-2
+- Disable the built-in updater, it installed the vendor RPM over this package
+
 * Wed Dec 30 2026 Malte Kiefer - 2026.9.1-1
 - Initial packaging

@@ -10,7 +10,7 @@
 
 Name:           ente-photos
 Version:        2.0.1
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        End-to-end encrypted photo storage
 License:        AGPL-3.0-only
 URL:            https://ente.io
@@ -54,6 +54,7 @@ Requires:       systemd-libs
 Requires:       xdg-utils
 Requires:       xz-libs
 Requires:       zlib
+Conflicts:      ente
 
 %description
 Desktop app of Ente Photos. The command is ente-photos.
@@ -99,6 +100,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 2.0.1-3
+- Conflict with the vendor package
+
 * Wed Dec 30 2026 Malte Kiefer - 2.0.1-2
 - Disable the built-in updater, updates come from this repository
 - Follow the upstream move to the ente organisation

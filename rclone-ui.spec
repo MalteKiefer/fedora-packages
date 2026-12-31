@@ -7,7 +7,7 @@
 
 Name:           rclone-ui
 Version:        4.0.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Graphical interface for rclone
 License:        Apache-2.0
 URL:            https://github.com/rclone-ui/rclone-ui
@@ -47,6 +47,11 @@ cp -a root/. %{buildroot}/
 rm -rf %{buildroot}/usr/lib/.build-id
 # Nothing may be writable for other users
 chmod -R u+w,go-w %{buildroot}
+# The update always fails against Conflicts: rcui and stops running mounts first
+bin=%{buildroot}%{_bindir}/rcui
+grep -qaF "rclone-ui-update.json" "$bin"
+LC_ALL=C sed -i "s|rclone-ui-update\.json|rclone-ui-absent.json|g" "$bin"
+! grep -qaF "rclone-ui-update.json" "$bin"
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
@@ -65,6 +70,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_docdir}/rcui
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 4.0.0-3
+- Disable the built-in updater, it could never install
+
 * Wed Dec 30 2026 Malte Kiefer - 4.0.0-2
 - Conflict with the vendor package
 
