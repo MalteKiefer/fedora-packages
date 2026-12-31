@@ -47,6 +47,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 | [`claude-desktop`](https://claude.com/download) | Claude desktop app | Proprietary |
 | [`ensu`](https://ente.io) | Local LLM chat app by Ente (`Ensu`) | AGPL-3.0-only |
 | [`goose-desktop`](https://github.com/aaif-goose/goose) | Desktop app of the goose AI agent | Apache-2.0 |
+| [`goose-desktop-vulkan`](https://github.com/aaif-goose/goose) | Desktop app of the goose AI agent with Vulkan | Apache-2.0 |
 | [`grok-build`](https://github.com/xai-org/grok-build) | xAI coding agent for the terminal (`grok`) | Apache-2.0 |
 | [`handy`](https://handy.computer) | Offline speech to text | MIT |
 | [`kelivo`](https://github.com/Chevey339/kelivo) | LLM chat client | AGPL-3.0-only |
@@ -63,6 +64,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 | [`ghostty`](https://ghostty.org) | Fast terminal emulator with native UI | MIT |
 | [`motty`](https://motty.page) | SSH, SFTP, VNC and RDP client | Apache-2.0 |
 | [`rio`](https://rioterm.com) | Hardware accelerated terminal emulator | MIT |
+| [`rio-x11`](https://rioterm.com) | Hardware accelerated terminal emulator, X11 build | MIT |
 | [`starship`](https://starship.rs) | Cross shell prompt | ISC |
 | [`tabby`](https://tabby.sh) | Terminal with SSH and serial client | MIT |
 | [`waveterm`](https://waveterm.dev) | Terminal with inline previews and editor | Apache-2.0 |
@@ -123,6 +125,8 @@ Most packages repackage the official upstream release with a pinned checksum.
 | [`jdownloader2`](https://jdownloader.org) | Download manager (`jdownloader`) | GPL-3.0-or-later AND Proprietary |
 | [`marktext`](https://github.com/marktext/marktext) | Markdown editor with live preview | MIT |
 | [`mongodb-compass`](https://www.mongodb.com/products/compass) | Graphical interface for MongoDB | SSPL-1.0 |
+| [`mongodb-compass-isolated`](https://www.mongodb.com/products/compass) | Graphical interface for MongoDB, isolated edition | SSPL-1.0 |
+| [`mongodb-compass-readonly`](https://www.mongodb.com/products/compass) | Graphical interface for MongoDB, readonly edition | SSPL-1.0 |
 | [`mqttx`](https://mqttx.app) | MQTT 5.0 desktop client | Apache-2.0 |
 | [`mqttx-cli`](https://mqttx.app) | Command line MQTT client | Apache-2.0 |
 | [`nuclear`](https://nuclearplayer.com) | Music player for free sources (`nuclear-music-player`) | AGPL-3.0-only |
@@ -183,7 +187,10 @@ again after adding yourself:
 sudo usermod -aG sniffnet "$USER"
 ```
 
-**rio.** It conflicts with `python3-rasterio`, both ship `/usr/bin/rio`.
+**rio and rio-x11.** `rio` is the Wayland build, `rio-x11` the X11 build. Install one of the two
+(`sudo dnf swap rio rio-x11`). Both conflict with `python3-rasterio`, which ships `/usr/bin/rio` too.
+
+**goose-desktop and goose-desktop-vulkan.** Install one of the two, they conflict.
 
 **veracrypt and veracrypt-console.** Install one of the two, they conflict.
 Dismount all volumes before removing them.
