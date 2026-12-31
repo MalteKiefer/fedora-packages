@@ -127,6 +127,8 @@ REPACKS = {
     "mqttx": ("emqx/MQTTX", "v", "MQTTX-{v}.x86_64.rpm"),
     "ente-photos": ("ente/photos-desktop", "v", "ente-{v}-x86_64.rpm"),
     "mongodb-compass": ("mongodb-js/compass", "v", "mongodb-compass-{v}.x86_64.rpm"),
+    "mongodb-compass-readonly": ("mongodb-js/compass", "v", "mongodb-compass-readonly-{v}.x86_64.rpm"),
+    "mongodb-compass-isolated": ("mongodb-js/compass", "v", "mongodb-compass-isolated-{v}.x86_64.rpm"),
     "rclone-ui": ("rclone-ui/rclone-ui", "v", "Rclone-UI-linux-x86_64.rpm"),
     "ente-auth": ("ente/ente", "auth-v", "ente-auth-v{v}-x86_64.rpm"),
     "ensu": ("ente/ente", "ensu-v", "Ensu-{v}-1.x86_64.rpm"),
@@ -136,6 +138,7 @@ REPACKS = {
     "appflowy": ("AppFlowy-IO/AppFlowy", "", "AppFlowy-{v}-linux-x86_64.rpm"),
     "flclash": ("concord-net/FlClash", "v", "FlClash-{v}-linux-amd64.rpm"),
     "goose-desktop": ("aaif-goose/goose", "v", "Goose-{v}-1.x86_64.rpm"),
+    "goose-desktop-vulkan": ("aaif-goose/goose", "v", "Goose-{v}-1.x86_64-vulkan.rpm"),
     "sniffnet": ("GyulyVGC/sniffnet", "v", "Sniffnet_LinuxRPM_x86_64.rpm"),
     "nuclear": ("nukeop/nuclear", "player@", "Nuclear-{v}-1.x86_64.rpm"),
     "zettlr": ("Zettlr/Zettlr", "v", "Zettlr-{v}-x86_64.rpm"),
@@ -147,6 +150,7 @@ REPACKS = {
     "starship": ("starship/starship", "v", "starship-x86_64-unknown-linux-musl.tar.gz"),
     "protonmail-bridge": ("ProtonMail/proton-bridge", "v", "protonmail-bridge-{v}-1.x86_64.rpm"),
     "rio": ("raphamorim/rio", "v", "rioterm-{v}-1.x86_64_wayland.rpm"),
+    "rio-x11": ("raphamorim/rio", "v", "rioterm-{v}-1.x86_64_x11.rpm"),
     "waveterm": ("wavetermdev/waveterm", "v", "waveterm-linux-x86_64-{v}.rpm"),
     "tabby": ("Eugeny/tabby", "v", "tabby-{v}-linux-x64.rpm"),
     "orca-ide": ("stablyai/orca", "v", "orca-ide-{v}.x86_64.rpm"),
@@ -498,8 +502,6 @@ def apply(name, new, extra):
             text = re.sub(r"(%global\s+upstream_build\s+)\d+", rf"\g<1>{extra}", text)
         url = f"https://github.com/{repo}/releases/download/{prefix}{new}/{asset.format(v=new, build=extra)}"
         text = set_checksum(text, 0, sha256(url))
-        if name == "rio":
-            text = set_checksum(text, 2, sha256(url.replace("_wayland.rpm", "_x11.rpm")))
         if name not in NO_LICENSE:
             text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/{repo}/{prefix}{new}/{LICENSE_FILES.get(name, 'LICENSE')}"))
     elif name == "ghostty":
