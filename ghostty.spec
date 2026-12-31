@@ -26,6 +26,7 @@ BuildRequires:  gettext
 BuildRequires:  gtk4-devel
 BuildRequires:  gtk4-layer-shell-devel
 BuildRequires:  libadwaita-devel
+BuildRequires:  pandoc
 BuildRequires:  pkgconf-pkg-config
 BuildRequires:  pkgconfig(egl)
 BuildRequires:  xz
@@ -48,7 +49,7 @@ export ZIG_GLOBAL_CACHE_DIR="$PWD/.zig-cache-global"
 # Dependency downloads fail now and then; finished steps stay cached between tries
 for try in 1 2 3 4 5; do
     DESTDIR="$PWD/stage" ./zig-x86_64-linux-%{zig_version}/zig build \
-        -j%{_smp_build_ncpus} --prefix /usr -Doptimize=ReleaseFast -Dcpu=baseline -Dpie=true && break
+        -j%{_smp_build_ncpus} --prefix /usr -Doptimize=ReleaseFast -Dcpu=baseline -Dpie=true -Demit-docs=true && break
     [ $try = 5 ] && exit 1
     sleep 30
 done
@@ -72,6 +73,7 @@ find %{buildroot}%{_prefix} -name '*.a' -delete
 * Wed Dec 30 2026 Malte Kiefer - 1.4.0-2
 - Drop the terminfo file ncurses-term owns
 - Verify the arocc source
+- Build the man pages and documentation
 
 * Sun Dec 27 2026 Malte Kiefer - 1.4.0-1
 - Initial packaging

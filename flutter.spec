@@ -72,7 +72,7 @@ echo '42e2c5ae1fb14b1653570b17d5f7b30d11cc3fb412d03e695ef8150bb8abf468  %{SOURCE
 # Pre-built SDK – nothing to build.
 # Run precache so all artifacts are present in the package.
 export PUB_CACHE="%{_builddir}/.pub-cache"
-bin/flutter precache --linux 2>/dev/null || true
+bin/flutter precache --linux --web --android
 
 %install
 # Install the SDK tree
@@ -149,6 +149,7 @@ fi
 %changelog
 * Wed Dec 30 2026 Malte Kiefer - 3.50.4-2
 - Verify the source checksum
+- Include the web and Android artifacts, fail if they cannot be fetched
 
 * Thu Dec 24 2026 Malte Kiefer - 3.50.4-1
 - Update to Flutter 3.50.4 (Dart 3.14.4)
