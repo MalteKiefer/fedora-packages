@@ -20,16 +20,39 @@ missing=$(rpm -ql "${pkg}" | while read -r f; do
 done)
 [ -z "${missing}" ] || fail "missing libraries: ${missing}"
 
+# Every menu entry must start a program that exists
+while read -r d; do
+  case $d in /usr/share/applications/*.desktop) ;; *) continue ;; esac
+  exe=$(sed -nE 's/^Exec=(env +([A-Za-z_][A-Za-z_0-9]*=[^ ]* +)*)?("([^"]*)"|([^ "]+)).*/\4\5/p' "$d" | sed -n 1p)
+  [ -z "${exe}" ] || command -v "${exe}" >/dev/null || fail "$d: Exec program ${exe} not found"
+done < <(rpm -ql "${pkg}")
+
+# No file may collide with a Fedora package, unless the spec declares the conflict
+owners=$(rpm -ql "${pkg}" | while read -r f; do
+    case $f in /opt/*) continue ;; esac
+    [ -d "$f" ] || printf '%s\n' "$f"
+  done | xargs -r -d '\n' -n 500 bash -c 'IFS=,; dnf -q repoquery --qf "%{name}\n" --file "$*"' _ | sort -u)
+conflicts=$(rpm -q --conflicts "${pkg}")
+for owner in ${owners}; do
+  [ "${owner}" != "${pkg}" ] || continue
+  ! grep -E "^${owner//+/\\+}( |\$)" <<< "${conflicts}" >/dev/null || continue
+  # Identical files may be shared, so only rpm can tell
+  log=$(dnf -y install "${owner}" 2>&1) || true
+  ! grep -E 'conflicts (with )?file|file .* conflicts' <<< "${log}" >/dev/null || fail "file conflict with ${owner}: ${log}"
+done
+
 # Start a GUI on a virtual display and expect it to survive
 gui() {
-  dnf -y -q install xorg-x11-server-Xvfb dbus-daemon xorg-x11-xauth
+  dnf -y -q install xorg-x11-server-Xvfb dbus-daemon xorg-x11-xauth xwininfo
   id gui &>/dev/null || useradd -m gui
   runuser -u gui -- env HOME=/home/gui XDG_RUNTIME_DIR=/tmp/xr \
       WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 bash -c '
     mkdir -p -m 700 $XDG_RUNTIME_DIR
     Xvfb :9 -screen 0 1280x800x24 >/dev/null 2>&1 & x=$!; sleep 2
-    DISPLAY=:9 dbus-run-session -- bash -c '\''"$@" >/tmp/gui.log 2>&1 & p=$!; sleep 25; kill -0 $p; r=$?; kill $p 2>/dev/null; exit $r'\'' _ "$@"
-    r=$?; kill $x; exit $r' _ "$@" || { tail -30 /tmp/gui.log; fail "$1 exited"; }
+    DISPLAY=:9 dbus-run-session -- bash -c '\''"$@" >/tmp/gui.log 2>&1 & p=$!; sleep 25; kill -0 $p; r=$?; if xwininfo -root -tree | grep -F "\"Error\": (" >/dev/null; then echo "error dialog on screen" >&2; r=1; fi; kill $p 2>/dev/null; exit $r'\'' _ "$@"
+    r=$?; kill $x; exit $r' _ "$@" || { tail -30 /tmp/gui.log; fail "$1 exited or showed an error"; }
+  # Electron stays alive after an exception in its main process
+  ! grep -F 'A JavaScript error occurred in the main process' /tmp/gui.log >/dev/null || { tail -30 /tmp/gui.log; fail "$1: main process error"; }
 }
 
 # Print through a real CUPS queue into a file and expect printer data
@@ -45,6 +68,7 @@ print_test() {
   lp -d test /tmp/page.txt
   for _ in $(seq 60); do [ -s /tmp/printed.prn ] && [ -z "$(lpstat -W not-completed)" ] && break; sleep 2; done
   [ -s /tmp/printed.prn ] || { tail -50 /var/log/cups/error_log; fail "no printer data"; }
+  [ -z "$(lpstat -W not-completed)" ] || { tail -50 /var/log/cups/error_log; fail "print job not completed"; }
 }
 
 ppd_of() { rpm -ql "${pkg}" | grep -E "$1" | sed -n 1p; }
@@ -53,4 +77,6 @@ test_file=$(dirname "$0")/tests/${pkg}.sh
 [ -f "${test_file}" ] || fail "no smoke test for ${pkg}, add ci/tests/${pkg}.sh"
 # shellcheck source=/dev/null
 . "${test_file}"
+# Uninstalling must work too
+dnf -y -q remove "${pkg}" || fail "uninstall failed"
 echo "OK: ${pkg}"

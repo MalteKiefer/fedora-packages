@@ -25,7 +25,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: pr-build-${{ github.ref }}
+  # A new push replaces the run of its pull request, scheduled and manual runs stay
+  group: pr-build-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -34,7 +35,7 @@ jobs:
     outputs:
       specs: ${{ steps.select.outputs.specs }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -53,7 +54,29 @@ jobs:
         env:
           MANUAL_SPECS: ${{ github.event.inputs.specs }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: echo "specs=$(ci/select.sh)" >> "${GITHUB_OUTPUT}"
+        run: |
+          specs=$(ci/select.sh)
+          echo "specs=${specs}" >> "${GITHUB_OUTPUT}"
+
+      # dnf only delivers a change under a new Version or Release
+      - name: Require a new release for changed specs
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          changed=$(git diff --name-only "${BASE_SHA}...HEAD")
+          specs=$(git diff --name-only --diff-filter=M "${BASE_SHA}...HEAD" -- '*.spec')
+          for patch in $(grep -E '^[^/]+\.patch$' <<< "${changed}" || true); do
+            specs+=" $(grep -lF "${patch}" -- *.spec || true)"
+          done
+          failed=0
+          # shellcheck disable=SC2086
+          for spec in $(printf '%s\n' ${specs} | sort -u); do
+            diff=$(git diff "${BASE_SHA}...HEAD" -- "${spec}")
+            grep -E '^\+(Version:|Release:|%global[[:space:]]+flutter_version[[:space:]])' <<< "${diff}" >/dev/null ||
+              { echo "::error file=${spec}::${spec} changed without a new Version or Release"; failed=1; }
+          done
+          exit "${failed}"
 
   # One matrix per Fedora release: a single matrix is limited to 256 jobs
   build:
@@ -62,7 +85,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        fedora: [43, 44, 45]
+        # Rawhide only in the weekly run, it must not block pull requests
+        fedora: ${{ fromJSON(github.event_name == 'schedule' && '["43","44","45","rawhide"]' || '["43","44","45"]') }}
     name: Fedora ${{ matrix.fedora }}
     uses: ./.github/workflows/build-fedora.yml
     with:
