@@ -9,7 +9,7 @@
 %global         __requires_exclude_from ^/opt/Super.*$
 
 Name:           super-productivity
-Version:        20.4.0
+Version:        21.0.0
 Release:        1%{?dist}
 Summary:        To-do list and time tracker
 License:        MIT
@@ -57,7 +57,7 @@ Super Productivity is a to-do list, time tracker and daily planner.
 Repackaged from the upstream RPM.
 
 %prep
-echo '156ed230f8be71b5b3203acb2bc576b116726b647c742a670026af8c06f09308  %{SOURCE0}' | sha256sum -c -
+echo '4a9199559fd49f0fe9c605774c7d83af8035a0b29e631971cc7efc2f74f29abd  %{SOURCE0}' | sha256sum -c -
 echo '2e279de19632b5694d24b0ac06fd5b837ec487bf821302d9ce195379850a5fcb  %{SOURCE1}' | sha256sum -c -
 rm -rf root payload.tar
 mkdir root
@@ -94,5 +94,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 21.0.0-1
+- Update to 21.0.0
+
 * Tue Dec 29 2026 Malte Kiefer - 20.4.0-1
 - Initial packaging
