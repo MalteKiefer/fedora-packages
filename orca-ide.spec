@@ -9,8 +9,8 @@
 %global         __requires_exclude_from ^/opt/Orca/.*$
 
 Name:           orca-ide
-Version:        1.4.328
-Release:        2%{?dist}
+Version:        1.4.329
+Release:        1%{?dist}
 Summary:        IDE for running several coding agents in parallel
 License:        MIT
 URL:            https://orca.dev
@@ -48,7 +48,7 @@ Orca runs a fleet of coding agents with your own subscriptions, each in its
 own git worktree. Repackaged from the upstream RPM.
 
 %prep
-echo 'eed890f14810a5ddaad913c4845c0ae2c2cd406bafe6230aef94e75ea2344c25  %{SOURCE0}' | sha256sum -c -
+echo '6086a2fe2a439593cd0bd7d709a2fb9a75092731ae592c2d5c0f8c101e346316  %{SOURCE0}' | sha256sum -c -
 echo 'ff1b611f80580d49f4b97e93a97b24eb050b0671b26b8afe16341fab699112f3  %{SOURCE1}' | sha256sum -c -
 rpm2cpio %{SOURCE0} | cpio -idm --quiet
 cp %{SOURCE1} LICENSE
@@ -85,6 +85,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/orca-ide.png
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 1.4.329-1
+- Update to 1.4.329
+
 * Wed Dec 30 2026 Malte Kiefer - 1.4.328-2
 - Disable the built-in updater, updates come from this repository
 
