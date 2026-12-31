@@ -1,12 +1,13 @@
 name: COPR build
 
+# The COPR token only exists in the submit job, which never parses a spec file
+
 on:
   push:
     branches: [main]
     paths:
       - '*.spec'
       - '*.patch'
-      - '.copr/Makefile'
       - '.github/workflows/copr-build.yml'
   workflow_dispatch:
     inputs:
@@ -19,6 +20,9 @@ on:
         required: false
         default: 'false'
 
+permissions:
+  contents: read
+
 concurrency:
   group: copr-build-${{ github.ref }}
   cancel-in-progress: false
@@ -26,38 +30,15 @@ concurrency:
   queue: max
 
 jobs:
-  build:
+  select:
     runs-on: ubuntu-latest
-    container:
-      image: fedora:44
-      options: --user 0
-
+    outputs:
+      specs: ${{ steps.select.outputs.specs }}
     steps:
-      - name: Install tools
-        run: |
-          dnf -y install \
-            git rpm-build rpmdevtools copr-cli make curl which findutils \
-            python3-copr python3-copr-common
-
-      - name: Mark workspace safe
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-
-      - name: Configure copr-cli
-        env:
-          COPR_CONFIG: ${{ secrets.COPR_CONFIG }}
-        run: |
-          if [ -z "${COPR_CONFIG}" ]; then
-            echo "::error::COPR_CONFIG secret is missing. Paste contents of ~/.config/copr into the secret."
-            exit 1
-          fi
-          install -d -m 0700 "${HOME}/.config"
-          printf '%s\n' "${COPR_CONFIG}" > "${HOME}/.config/copr"
-          chmod 0600 "${HOME}/.config/copr"
+          persist-credentials: false
 
       - name: Determine spec files to build
         id: select
@@ -66,15 +47,13 @@ jobs:
           MANUAL_SPECS: ${{ github.event.inputs.specs }}
           BEFORE_SHA: ${{ github.event.before }}
           AFTER_SHA: ${{ github.sha }}
-        shell: bash
         run: |
           set -euo pipefail
 
           if [ "${REBUILD_ALL}" = "true" ]; then
-            SPECS=$(ls -1 *.spec 2>/dev/null || true)
+            SPECS=$(ls -- *.spec)
           elif [ -n "${MANUAL_SPECS}" ]; then
-            # Keep only tokens ending in .spec to avoid running arbitrary strings.
-            SPECS=$(printf '%s\n' ${MANUAL_SPECS} | awk '/\.spec$/ && $0 !~ "/" {print}')
+            SPECS=$(tr -s ' \t' '\n' <<< "${MANUAL_SPECS}")
           else
             # workflow_dispatch has no "before": compare with the parent commit.
             BEFORE_SHA="${BEFORE_SHA:-${AFTER_SHA}^}"
@@ -83,123 +62,148 @@ jobs:
               exit 1
             fi
             CHANGED=$(git diff --name-only "${BEFORE_SHA}" "${AFTER_SHA}")
-
-            # 1. Directly changed spec files.
-            SPEC_TOUCHED=$(printf '%s\n' "${CHANGED}" | grep -E '^[^/]+\.spec$' || true)
-
-            # 2. For each changed *.patch, rebuild the spec(s) that reference it.
-            PATCHES_TOUCHED=$(printf '%s\n' "${CHANGED}" | grep -E '^[^/]+\.patch$' || true)
-            PATCH_SPECS=""
-            if [ -n "${PATCHES_TOUCHED}" ]; then
-              while IFS= read -r patch; do
-                [ -z "${patch}" ] && continue
-                for sp in *.spec; do
-                  [ -f "${sp}" ] || continue
-                  if grep -qF "${patch}" "${sp}"; then
-                    PATCH_SPECS="${PATCH_SPECS}${sp}"$'\n'
-                  fi
-                done
-              done <<< "${PATCHES_TOUCHED}"
-            fi
-
-            # 3. If .copr/Makefile changed, rebuild only specs whose per-spec
-            #    block in the Makefile actually changed.
-            MAKEFILE_SPECS=""
-            if printf '%s\n' "${CHANGED}" | grep -qx '\.copr/Makefile'; then
-              DIFF=$(git diff --unified=0 "${BEFORE_SHA}" "${AFTER_SHA}" -- .copr/Makefile)
-              for sp in *.spec; do
-                [ -f "${sp}" ] || continue
-                if printf '%s\n' "${DIFF}" | grep -qF "${sp}"; then
-                  MAKEFILE_SPECS="${MAKEFILE_SPECS}${sp}"$'\n'
-                fi
-              done
-            fi
-
-            # Workflow file changes and other non-spec, non-patch, non-Makefile
-            # changes trigger no rebuild. Use workflow_dispatch for that.
-            SPECS=$(printf '%s\n%s\n%s' "${SPEC_TOUCHED}" "${PATCH_SPECS}" "${MAKEFILE_SPECS}")
+            SPECS=$(grep -E '^[^/]+\.spec$' <<< "${CHANGED}" || true)
+            # A changed patch rebuilds the specs that use it
+            for patch in $(grep -E '^[^/]+\.patch$' <<< "${CHANGED}" || true); do
+              SPECS+=$'\n'$(grep -lF "${patch}" -- *.spec || true)
+            done
           fi
 
-          SPECS=$(printf '%s\n' ${SPECS} | awk 'NF' | sort -u)
-          if [ -z "${SPECS}" ]; then
-            echo "No spec files to build."
-            echo "specs=" >> "${GITHUB_OUTPUT}"
-          else
-            echo "Building specs:"
-            printf '  %s\n' ${SPECS}
-            {
-              echo "specs<<EOF"
-              echo "${SPECS}"
-              echo "EOF"
-            } >> "${GITHUB_OUTPUT}"
-          fi
+          # Only existing spec files in the repository root, nothing that could be an option or a path
+          JSON=$(while IFS= read -r spec; do
+              if [[ ${spec} =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*\.spec$ && -f ${spec} ]]; then echo "${spec}"; fi
+            done <<< "${SPECS}" | sort -u | jq -Rnc '[inputs]')
+          echo "specs=${JSON}" >> "${GITHUB_OUTPUT}"
+          echo "Building: ${JSON}"
 
-      - name: Build SRPMs and submit to COPR
-        if: steps.select.outputs.specs != ''
+  # Runs code from spec files: no secrets here
+  srpm:
+    needs: select
+    if: needs.select.outputs.specs != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        spec: ${{ fromJSON(needs.select.outputs.specs) }}
+    name: SRPM ${{ matrix.spec }}
+    container:
+      image: fedora:44
+      options: --user 0
+    steps:
+      - name: Install tools
+        run: dnf -y install git rpm-build rpmdevtools make curl which findutils
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the SRPM
         env:
+          SPEC: ${{ matrix.spec }}
+        run: make -f .copr/Makefile srpm spec="${GITHUB_WORKSPACE}/${SPEC}" outdir=/tmp/srpms
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: srpm-${{ matrix.spec }}
+          path: /tmp/srpms/*.src.rpm
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+
+  submit:
+    needs: [select, srpm]
+    # One failed SRPM must not hold back the others
+    if: ${{ !cancelled() && needs.select.result == 'success' && needs.select.outputs.specs != '[]' }}
+    runs-on: ubuntu-latest
+    container:
+      image: fedora:44
+      options: --user 0
+    steps:
+      - name: Install tools
+        run: dnf -y install copr-cli jq
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: srpm-*
+          path: srpms
+
+      - name: Submit to COPR and wait for the builds
+        env:
+          COPR_CONFIG: ${{ secrets.COPR_CONFIG }}
           COPR_PROJECT: maltekiefer/fedora-extras
-          SPECS_LIST: ${{ steps.select.outputs.specs }}
+          SPECS: ${{ needs.select.outputs.specs }}
         shell: bash
         run: |
           set -euo pipefail
 
-          mkdir -p /tmp/srpms
+          if [ -z "${COPR_CONFIG}" ]; then
+            echo "::error::COPR_CONFIG secret is missing. Paste contents of ~/.config/copr into the secret."
+            exit 1
+          fi
+          install -d -m 0700 "${HOME}/.config"
+          (umask 077; printf '%s\n' "${COPR_CONFIG}" > "${HOME}/.config/copr")
+
           FAILED=()
           SUBMITTED=()
+          IDS=()
 
           while IFS= read -r spec; do
-            [ -z "${spec}" ] && continue
-            case "${spec}" in
-              */*|*..*|-*) echo "::warning::Refusing suspicious path ${spec}"; continue ;;
-            esac
-            [ -f "${spec}" ] || { echo "::warning::Spec ${spec} missing, skipped."; continue; }
-
-            echo "::group::Build SRPM for ${spec}"
-            rm -rf "${HOME}/rpmbuild/SOURCES"
-            mkdir -p "${HOME}/rpmbuild/SOURCES"
-            rm -f /tmp/srpms/*.src.rpm
-
-            if ! make -f .copr/Makefile srpm \
-                  spec="${GITHUB_WORKSPACE}/${spec}" \
-                  outdir=/tmp/srpms; then
-              echo "::error::SRPM build failed for ${spec}"
+            # Exactly one SRPM, and it has to be the package of this spec: the job
+            # that built it ran code from the spec file
+            shopt -s nullglob
+            files=("srpms/srpm-${spec}"/*.src.rpm)
+            shopt -u nullglob
+            if [ "${#files[@]}" -ne 1 ] || [ "$(rpm -qp --qf '%{NAME}' "${files[0]}")" != "${spec%.spec}" ]; then
+              echo "::error::No usable SRPM for ${spec}"
               FAILED+=("${spec} (srpm)")
-              echo "::endgroup::"
               continue
             fi
-
-            SRPM=$(ls -1 /tmp/srpms/*.src.rpm 2>/dev/null | head -n1 || true)
-            if [ -z "${SRPM}" ]; then
-              echo "::error::No SRPM produced for ${spec}"
-              FAILED+=("${spec} (no srpm)")
-              echo "::endgroup::"
-              continue
-            fi
-
-            echo "Uploading ${SRPM} to COPR project ${COPR_PROJECT}"
-            if copr-cli build --nowait "${COPR_PROJECT}" "${SRPM}"; then
+            if out=$(copr-cli build --nowait "${COPR_PROJECT}" "${files[0]}"); then
+              echo "${out}"
               SUBMITTED+=("${spec}")
+              read -ra ids <<< "$(sed -n 's/^Created builds: *//p' <<< "${out}")"
+              IDS+=("${ids[@]}")
             else
+              echo "${out}"
               echo "::error::copr-cli build failed for ${spec}"
               FAILED+=("${spec} (upload)")
             fi
-            echo "::endgroup::"
-          done <<< "${SPECS_LIST}"
+          done < <(jq -r '.[]' <<< "${SPECS}")
 
           {
             echo "## COPR build summary"
-            if [ "${#SUBMITTED[@]}" -gt 0 ]; then
-              echo "**Submitted (background):**"
-              for s in "${SUBMITTED[@]}"; do
-                echo "- ${s}"
-              done
-            fi
-            if [ "${#FAILED[@]}" -gt 0 ]; then
-              echo "**Failed:**"
-              for f in "${FAILED[@]}"; do
-                echo "- ${f}"
-              done
-            fi
+            echo "**Submitted:** ${SUBMITTED[*]:-none}"
+            echo "**Failed:** ${FAILED[*]:-none}"
           } >> "${GITHUB_STEP_SUMMARY}"
 
-          [ "${#FAILED[@]}" -eq 0 ]
+          failed=0
+          [ "${#FAILED[@]}" -eq 0 ] || failed=1
+          if [ "${#IDS[@]}" -gt 0 ]; then
+            rc=0
+            timeout 4h copr-cli watch-build "${IDS[@]}" || rc=$?
+            case ${rc} in
+              0) ;;
+              4) echo "::error::A build failed in COPR"; failed=1 ;;
+              *) echo "::warning::Stopped watching the builds (exit ${rc}), check them in COPR" ;;
+            esac
+          fi
+          exit "${failed}"
+
+  # A failed build is not proposed again, so somebody has to know
+  notify:
+    needs: [select, srpm, submit]
+    if: ${{ failure() }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SPECS: ${{ needs.select.outputs.specs }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: >
+          gh issue create --assignee "${GITHUB_REPOSITORY_OWNER}"
+          --title "COPR build failed"
+          --body "Specs: ${SPECS}. Check ${RUN_URL}"
