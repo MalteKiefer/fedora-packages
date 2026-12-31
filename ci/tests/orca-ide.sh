@@ -1,3 +1,3 @@
 # shellcheck shell=bash
-[ -x /usr/bin/orca-ide ] || fail "command missing"
+orca-ide --version >/dev/null || fail "CLI launcher broken"
 gui /opt/Orca/orca-ide --no-sandbox

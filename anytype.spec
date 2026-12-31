@@ -10,7 +10,7 @@
 
 Name:           anytype
 Version:        0.58.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Local-first notes and knowledge base
 License:        LicenseRef-Any-Source-Available-1.0
 URL:            https://anytype.io
@@ -77,6 +77,8 @@ rm -rf %{buildroot}/usr/lib/.build-id
 chmod -R u+w,go-w %{buildroot}
 mkdir -p %{buildroot}%{_bindir}
 ln -s /opt/Anytype/anytype %{buildroot}%{_bindir}/anytype
+# Without these files electron-updater cannot install the vendor package as root
+rm "%{buildroot}/opt/Anytype/resources/package-type"
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
@@ -86,6 +88,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 update-desktop-database %{_datadir}/applications &>/dev/null || :
 gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 
+%posttrans
+[ -e %{_bindir}/anytype ] || ln -sf /opt/Anytype/anytype %{_bindir}/anytype || :
+
 %files
 %license LICENSE
 %{_bindir}/anytype
@@ -94,5 +99,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 0.58.0-2
+- Disable the built-in updater, updates come from this repository
+- Keep the command when switching from the vendor package
+
 * Tue Dec 29 2026 Malte Kiefer - 0.58.0-1
 - Initial packaging

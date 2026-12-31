@@ -9,12 +9,13 @@
 
 Name:           proton-meet
 Version:        1.0.15
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Proton Meet video conferencing client
 License:        GPL-3.0-or-later AND MIT
 URL:            https://proton.me/meet
 
 Source0:        https://proton.me/download/meet/linux/%{version}/ProtonMeet-desktop.rpm#/proton-meet-%{version}.rpm
+Source1:        https://raw.githubusercontent.com/ProtonMail/WebClients/6d8a9dcfc929a7f366c34b64fb71d13b9a29700e/LICENSE#/%{name}.LICENSE
 
 ExclusiveArch:  x86_64
 
@@ -58,6 +59,8 @@ repackaged from the upstream RPM.
 echo '8953eaf7bdb93448b2f66fc3f1f487a6ac2775261b3564967b98b8f9b04f29a0  %{SOURCE0}' | sha256sum -c -
 rpm2cpio %{SOURCE0} | cpio -idm --quiet
 cp "usr/lib/proton-meet/LICENSE" LICENSE.electron
+echo '1b3782ccad7b8614100cda30d3faf42fc39f2e97932908c543005053b654ca68  %{SOURCE1}' | sha256sum -c -
+cp %{SOURCE1} LICENSE
 
 %build
 # Prebuilt, nothing to compile.
@@ -76,7 +79,7 @@ update-desktop-database %{_datadir}/applications &>/dev/null || :
 gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 
 %files
-%license LICENSE.electron
+%license LICENSE LICENSE.electron
 %{_bindir}/proton-meet
 /usr/lib/proton-meet
 %{_datadir}/applications/proton-meet.desktop
@@ -84,5 +87,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/doc/proton-meet
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 1.0.15-2
+- Ship the license of the application
+
 * Sun Dec 27 2026 Malte Kiefer - 1.0.15-1
 - Initial packaging

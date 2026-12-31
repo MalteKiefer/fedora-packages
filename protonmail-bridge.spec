@@ -10,12 +10,13 @@
 
 Name:           protonmail-bridge
 Version:        3.27.3
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Local IMAP and SMTP bridge for Proton Mail
 License:        GPL-3.0-or-later
 URL:            https://proton.me/mail/bridge
 
 Source0:        https://github.com/ProtonMail/proton-bridge/releases/download/v%{version}/protonmail-bridge-%{version}-1.x86_64.rpm
+Source1:        https://github.com/ProtonMail/proton-bridge/releases/download/v%{version}/bridge_pubkey.gpg
 
 ExclusiveArch:  x86_64
 
@@ -48,6 +49,10 @@ keyring (GNOME Keyring, KWallet or pass) are needed.
 
 %prep
 echo '145fb0ebdf1a90698b0f2e96b5b727f781b51a6f4495480eb0423b21b1ee6b92  %{SOURCE0}' | sha256sum -c -
+echo 'd5279ed2dc52ffad8875569df0bcca45bd7448bf737fe79722762337e204c221  %{SOURCE1}' | sha256sum -c -
+mkdir keys
+rpmkeys --dbpath "$PWD/keys" --import %{SOURCE1}
+LC_ALL=C rpmkeys --dbpath "$PWD/keys" --checksig %{SOURCE0} | grep -q 'digests signatures OK'
 rpm2cpio %{SOURCE0} | cpio -idm --quiet
 cp usr/share/doc/protonmail/bridge/LICENSE LICENSE
 
@@ -77,5 +82,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/doc/protonmail
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 3.27.3-2
+- Verify the upstream package signature
+
 * Sun Dec 27 2026 Malte Kiefer - 3.27.3-1
 - Initial packaging

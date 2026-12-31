@@ -9,7 +9,7 @@
 
 Name:           waveterm
 Version:        0.14.5
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Terminal with inline previews and editor
 License:        Apache-2.0
 URL:            https://waveterm.dev
@@ -69,6 +69,8 @@ cp -a usr opt %{buildroot}/
 chmod -R go-w %{buildroot}/opt %{buildroot}/usr
 mkdir -p %{buildroot}%{_bindir}
 ln -s /opt/Wave/waveterm %{buildroot}%{_bindir}/waveterm
+# Without these files electron-updater cannot install the vendor package as root
+rm "%{buildroot}/opt/Wave/resources/package-type" "%{buildroot}/opt/Wave/resources/app-update.yml"
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
@@ -86,5 +88,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/waveterm.png
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 0.14.5-2
+- Disable the built-in updater, updates come from this repository
+
 * Sun Dec 27 2026 Malte Kiefer - 0.14.5-1
 - Initial packaging

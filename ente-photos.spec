@@ -10,13 +10,13 @@
 
 Name:           ente-photos
 Version:        2.0.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        End-to-end encrypted photo storage
 License:        AGPL-3.0-only
 URL:            https://ente.io
 
-Source0:        https://github.com/ente-io/photos-desktop/releases/download/v%{version}/ente-%{version}-x86_64.rpm#/%{name}-%{version}.rpm
-Source1:        https://raw.githubusercontent.com/ente-io/photos-desktop/v%{version}/LICENSE#/%{name}-%{version}.LICENSE
+Source0:        https://github.com/ente/photos-desktop/releases/download/v%{version}/ente-%{version}-x86_64.rpm#/%{name}-%{version}.rpm
+Source1:        https://raw.githubusercontent.com/ente/photos-desktop/v%{version}/LICENSE#/%{name}-%{version}.LICENSE
 
 ExclusiveArch:  x86_64
 
@@ -80,6 +80,8 @@ rm -rf %{buildroot}/usr/lib/.build-id
 chmod -R u+w,go-w %{buildroot}
 mkdir -p %{buildroot}%{_bindir}
 ln -s /opt/ente/ente %{buildroot}%{_bindir}/ente-photos
+# Without these files electron-updater cannot install the vendor package as root
+rm "%{buildroot}/opt/ente/resources/package-type"
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
@@ -97,5 +99,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 2.0.1-2
+- Disable the built-in updater, updates come from this repository
+- Follow the upstream move to the ente organisation
+
 * Wed Dec 30 2026 Malte Kiefer - 2.0.1-1
 - Initial packaging

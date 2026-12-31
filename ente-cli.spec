@@ -7,13 +7,13 @@
 
 Name:           ente-cli
 Version:        0.4.10
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Command line client for Ente
 License:        AGPL-3.0-only
 URL:            https://ente.io
 
-Source0:        https://github.com/ente-io/ente/releases/download/ente-cli-v%{version}/ente-cli-v%{version}-linux-amd64.tar.gz#/%{name}-%{version}.tar.gz
-Source1:        https://raw.githubusercontent.com/ente-io/ente/ente-cli-v%{version}/LICENSE#/%{name}-%{version}.LICENSE
+Source0:        https://github.com/ente/ente/releases/download/ente-cli-v%{version}/ente-cli-v%{version}-linux-amd64.tar.gz#/%{name}-%{version}.tar.gz
+Source1:        https://raw.githubusercontent.com/ente/ente/ente-cli-v%{version}/LICENSE#/%{name}-%{version}.LICENSE
 
 ExclusiveArch:  x86_64
 
@@ -40,5 +40,8 @@ install -Dm0755 ente %{buildroot}%{_bindir}/ente-cli
 %{_bindir}/ente-cli
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 0.4.10-2
+- Follow the upstream move to the ente organisation
+
 * Wed Dec 30 2026 Malte Kiefer - 0.4.10-1
 - Initial packaging

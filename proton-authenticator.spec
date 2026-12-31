@@ -8,12 +8,13 @@
 
 Name:           proton-authenticator
 Version:        1.1.7
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Proton Authenticator — 2FA app with secure sync and backup
 License:        GPL-3.0-or-later
 URL:            https://proton.me/authenticator
 
 Source0:        https://proton.me/download/authenticator/linux/ProtonAuthenticator_%{version}_amd64.deb
+Source1:        https://raw.githubusercontent.com/ProtonMail/WebClients/6d8a9dcfc929a7f366c34b64fb71d13b9a29700e/LICENSE#/proton-authenticator.LICENSE
 
 ExclusiveArch:  x86_64
 
@@ -46,6 +47,9 @@ A workaround for WebKit on Wayland+NVIDIA and X11 is applied to the
 installed .desktop entry (WEBKIT_DISABLE_DMABUF_RENDERER=1).
 
 %prep
+echo '6d4306b4c3ee09cbf567063218169266b0690b38c8e33606e3837c3a3808bbf08735d53051b6b5295312a272ca7b6048825b0d69c382fd90ae4397436bdf664a  %{SOURCE0}' | sha512sum -c -
+cp %{SOURCE1} LICENSE
+echo '1b3782ccad7b8614100cda30d3faf42fc39f2e97932908c543005053b654ca68  %{SOURCE1}' | sha256sum -c -
 # The .deb is an ar archive; extract data.tar.* from it
 cp -f %{SOURCE0} proton-authenticator.deb
 ar x proton-authenticator.deb
@@ -102,11 +106,16 @@ fi
 gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 
 %files
+%license LICENSE
 %{_bindir}/%{name}
 %{_datadir}/applications/%{name}.desktop
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 1.1.7-2
+- Verify the source checksum
+- Ship the license
+
 * Thu Dec 24 2026 Malte Kiefer - 1.1.7-1
 - Update to 1.1.7
 

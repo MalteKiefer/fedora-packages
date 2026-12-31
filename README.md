@@ -41,16 +41,16 @@ Most packages repackage the official upstream release with a pinned checksum.
 | Package | Description | License |
 |---|---|---|
 | [`cc-switch`](https://github.com/farion1231/cc-switch) | Configuration manager for AI coding tools | MIT |
-| [`chatgpt-desktop`](https://chatgpt.com/download) | ChatGPT desktop app | Proprietary |
-| [`cherry-studio`](https://cherry-ai.com) | Client for several AI model providers | AGPL-3.0-only |
-| [`claude-code`](https://github.com/anthropics/claude-code) | Agentic coding tool for the terminal | Proprietary |
+| [`chatgpt-desktop`](https://chatgpt.com/download) | ChatGPT desktop app (`chatgpt`) | Proprietary |
+| [`cherry-studio`](https://cherryai.com) | Client for several AI model providers (`CherryStudio`) | AGPL-3.0-only |
+| [`claude-code`](https://github.com/anthropics/claude-code) | Agentic coding tool for the terminal (`claude`) | Proprietary |
 | [`claude-desktop`](https://claude.com/download) | Claude desktop app | Proprietary |
 | [`ensu`](https://ente.io) | Local LLM chat app by Ente (`Ensu`) | AGPL-3.0-only |
 | [`goose-desktop`](https://github.com/aaif-goose/goose) | Desktop app of the goose AI agent | Apache-2.0 |
 | [`grok-build`](https://github.com/xai-org/grok-build) | xAI coding agent for the terminal (`grok`) | Apache-2.0 |
 | [`handy`](https://handy.computer) | Offline speech to text | MIT |
 | [`kelivo`](https://github.com/Chevey339/kelivo) | LLM chat client | AGPL-3.0-only |
-| [`lumo`](https://lumo.proton.me) | Desktop client for Proton's AI assistant | GPL-3.0-only |
+| [`lumo`](https://lumo.proton.me) | Desktop client for Proton's AI assistant (`lumo-desktop`) | GPL-3.0-only |
 | [`opencode-desktop`](https://opencode.ai) | Desktop app of the opencode AI coding agent (`opencode`) | MIT |
 | [`openidea`](https://github.com/l0ng-ai/openidea) | IDE for running several coding agents in parallel | Apache-2.0 |
 | [`orca-ide`](https://orca.dev) | IDE for running several coding agents in parallel | MIT |
@@ -75,7 +75,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 | [`clash-verge`](https://www.clashverge.dev) | Proxy client based on Mihomo | GPL-3.0-only |
 | [`ente-auth`](https://ente.io/auth) | End-to-end encrypted 2FA authenticator (`enteauth`) | AGPL-3.0-only |
 | [`flclash`](https://github.com/concord-net/FlClash) | Proxy client based on ClashMeta (`FlClash`) | GPL-3.0-only |
-| [`hiddify`](https://hiddify.com) | Proxy client based on sing-box | GPL-3.0-only |
+| [`hiddify`](https://hiddify.com) | Proxy client based on sing-box | Hiddify Extended GPL 3.0 |
 | [`ipscan`](https://angryip.org) | Angry IP Scanner, a network scanner | GPL-2.0-or-later |
 | [`proton-authenticator`](https://proton.me/authenticator) | 2FA app with sync and backup | GPL-3.0-or-later |
 | [`proton-pass`](https://proton.me/pass) | Password manager | GPL-3.0-or-later AND MIT |
@@ -83,7 +83,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 | [`sniffnet`](https://sniffnet.net) | Network traffic monitor (group `sniffnet`) | MIT OR Apache-2.0 |
 | [`tutanota-desktop`](https://tuta.com/secure-email) | Desktop client for Tuta Mail | GPL-3.0-or-later |
 | [`veracrypt`](https://veracrypt.jp) | Disk encryption | Apache-2.0 AND TrueCrypt-3.0 |
-| [`veracrypt-console`](https://veracrypt.jp) | Disk encryption, command line only | Apache-2.0 AND TrueCrypt-3.0 |
+| [`veracrypt-console`](https://veracrypt.jp) | Disk encryption, command line only (`veracrypt`) | Apache-2.0 AND TrueCrypt-3.0 |
 
 ### Communication and remote access
 
@@ -98,14 +98,14 @@ Most packages repackage the official upstream release with a pinned checksum.
 | [`rustdesk`](https://rustdesk.com) | Remote desktop client and server | AGPL-3.0-only |
 | [`serverbox`](https://github.com/lollipopkit/ServerBox) | Server monitoring with SSH and SFTP | AGPL-3.0-only |
 | [`teledrive`](https://github.com/Mahmud0808/TeleDrive) | Telegram channel as cloud drive | Apache-2.0 |
-| [`throne`](https://throneproj.github.io) | Proxy configuration manager (sing-box) | GPL-3.0-or-later |
+| [`throne`](https://throneproj.github.io) | Proxy configuration manager (sing-box), command line `thronectl` | GPL-3.0-or-later |
 | [`vesktop`](https://vesktop.dev) | Discord client with Vencord preinstalled | GPL-3.0-or-later |
 
 ### Desktop and development
 
 | Package | Description | License |
 |---|---|---|
-| [`aeri`](https://aerimusic.app) | YouTube Music client (`ytm-rs`) | GPL-3.0-only |
+| [`aeri`](https://aerimusic.app) | YouTube Music client (`ytm-rs`) | GPL-3.0-only AND Apache-2.0 |
 | [`anytype`](https://anytype.io) | Local-first knowledge base | Any Source Available 1.0 |
 | [`appflowy`](https://appflowy.com) | Notes, wikis and projects in one workspace | AGPL-3.0-only |
 | [`balena-etcher`](https://etcher.balena.io) | Write OS images to USB drives | Apache-2.0 |
@@ -120,7 +120,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 | [`heroic`](https://heroicgameslauncher.com) | Launcher for Epic, GOG and Amazon games | GPL-3.0-only |
 | [`inso`](https://insomnia.rest) | Command line tool of the Insomnia API client | Apache-2.0 |
 | [`insomnia`](https://insomnia.rest) | API client for REST, GraphQL and gRPC | Apache-2.0 |
-| [`jdownloader2`](https://jdownloader.org) | Download manager | GPL-3.0-or-later AND Proprietary |
+| [`jdownloader2`](https://jdownloader.org) | Download manager (`jdownloader`) | GPL-3.0-or-later AND Proprietary |
 | [`marktext`](https://github.com/marktext/marktext) | Markdown editor with live preview | MIT |
 | [`mongodb-compass`](https://www.mongodb.com/products/compass) | Graphical interface for MongoDB | SSPL-1.0 |
 | [`mqttx`](https://mqttx.app) | MQTT 5.0 desktop client | Apache-2.0 |
@@ -128,7 +128,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 | [`nuclear`](https://nuclearplayer.com) | Music player for free sources (`nuclear-music-player`) | AGPL-3.0-only |
 | [`obsidian`](https://obsidian.md) | Markdown knowledge base | Proprietary |
 | [`rclone-ui`](https://github.com/rclone-ui/rclone-ui) | Graphical interface for rclone (`rcui`) | Apache-2.0 |
-| [`siyuan`](https://b3log.org/siyuan) | Personal knowledge base and notes | AGPL-3.0-only |
+| [`siyuan`](https://b3log.org/siyuan) | Personal knowledge base and notes | AGPL-3.0-or-later |
 | [`super-productivity`](https://super-productivity.com) | To-do list and time tracker (`superproductivity`) | MIT |
 | [`yaak`](https://yaak.app) | API client (`yaak-app-client`) | MIT |
 | [`youtube-music`](https://github.com/pear-devs/pear-desktop) | Pear Desktop, a YouTube Music client | MIT |
@@ -143,7 +143,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 | [`brother-mfc-l3750cdw`](https://support.brother.com/g/s/id/linux/en/index.html) | LPR and CUPS driver for the MFC-L3750CDW | GPL-2.0-or-later AND Brother EULA |
 | [`brother-mfc-l3770cdw`](https://support.brother.com/g/s/id/linux/en/index.html) | LPR and CUPS driver for the MFC-L3770CDW | GPL-2.0-or-later AND Brother EULA |
 | [`epson-inkjet-printer-escpr`](http://support.epson.net/linux/Printer/LSB_distribution_pages/en/escpr.php) | Epson ESC/P-R driver | GPL-2.0-or-later |
-| [`epson-inkjet-printer-escpr2`](https://support.epson.net/linux/Printer/LSB_distribution_pages/en/escpr2.php) | Epson ESC/P-R 2 driver | LGPL-2.0-or-later |
+| [`epson-inkjet-printer-escpr2`](https://support.epson.net/linux/Printer/LSB_distribution_pages/en/escpr2.php) | Epson ESC/P-R 2 driver | GPL-2.0-or-later AND LGPL-2.1-only AND Epson EULA |
 
 ## Package notes
 
@@ -164,15 +164,42 @@ sudo systemctl enable --now rustdesk
 ```
 
 **jdownloader2.** A systemd unit for headless use is included
-(`jdownloader.service`). JDownloader updates itself in `/opt/JDownloader`.
+(`jdownloader.service`). It needs a MyJDownloader login first: run
+`sudo JDownloaderHeadless` in a terminal (several times if needed) until the
+login is configured, stop it with Ctrl+C, then:
+
+```bash
+sudo systemctl enable --now jdownloader
+```
+
+Only root and members of the group `jdownloader` use the installation in
+`/opt/JDownloader`, other users get their own copy in `~/.jd`. JDownloader
+updates itself in both places.
+
+**sniffnet.** Only root and members of the group `sniffnet` can run it. Log in
+again after adding yourself:
+
+```bash
+sudo usermod -aG sniffnet "$USER"
+```
+
+**rio.** It conflicts with `python3-rasterio`, both ship `/usr/bin/rio`.
 
 **veracrypt and veracrypt-console.** Install one of the two, they conflict.
+Dismount all volumes before removing them.
+
+**Coming from a vendor package.** `cherry-studio`, `drawio`, `openidea`,
+`rclone-ui`, `siyuan`, `super-productivity` and `tabby` conflict with the
+package of the vendor, which has a different name. Remove that one first, or
+use `dnf swap`.
 
 **Command names.** `aeri` installs `ytm-rs`, `grok-build` installs `grok`.
 `orca-ide` is named like upstream, because `orca` is the screen reader in Fedora.
 
-**Updaters.** Updates come through `dnf`. The built-in updaters of `claude-code`
-and `grok-build` are disabled.
+**Updaters.** Updates come through `dnf`. Built-in updaters are disabled where
+the package allows it. `nuclear`, `tabby` and `zettlr` can still announce new
+versions: turn the check off in their settings and do not install an update
+from inside the app.
 
 ## Automation
 
@@ -183,7 +210,8 @@ and `grok-build` are disabled.
 | [`update-check.yml`](.github/workflows/update-check.yml) | every 6 hours | Looks for new upstream releases and opens one pull request per new version. |
 | [`update-merge.yml`](.github/workflows/update-merge.yml) | each update pull request | Builds, installs and tests the update on Fedora 43, 44 and 45. If all pass, merges it and submits it to COPR. `jdownloader2` is merged by hand. |
 
-`epson-inkjet-printer-escpr2` cannot be checked automatically and is updated by hand.
+`epson-inkjet-printer-escpr2` is checked against the AUR but updated by hand. The
+update check fails while a newer version is waiting.
 
 ## Contributing
 
@@ -193,7 +221,11 @@ A new package needs:
 
 1. `<name>.spec` in the repository root.
 2. A smoke test in `ci/tests/<name>.sh`. Graphical apps use `gui <command>`.
-3. An entry in [`ci/update.py`](ci/update.py) so new versions are detected.
+3. An entry in `SOURCES` of [`ci/update.py`](ci/update.py) so new versions are
+   detected, plus a checksum rule. `REPACKS` covers a GitHub release asset as
+   `Source0` with the license of the repository as `Source1`. Anything else needs
+   its own branch in `apply()`.
+4. A row in the package table above.
 
 To build a package like the CI does, run this as root in a disposable Fedora
 container with `make`, `rpm-build`, `rpmdevtools` and `dnf5-plugins` installed:

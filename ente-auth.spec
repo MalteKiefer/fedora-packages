@@ -10,13 +10,13 @@
 
 Name:           ente-auth
 Version:        4.4.27
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        End-to-end encrypted 2FA authenticator
 License:        AGPL-3.0-only
 URL:            https://ente.io/auth
 
-Source0:        https://github.com/ente-io/ente/releases/download/auth-v%{version}/ente-auth-v%{version}-x86_64.rpm#/%{name}-%{version}.rpm
-Source1:        https://raw.githubusercontent.com/ente-io/ente/auth-v%{version}/LICENSE#/%{name}-%{version}.LICENSE
+Source0:        https://github.com/ente/ente/releases/download/auth-v%{version}/ente-auth-v%{version}-x86_64.rpm#/%{name}-%{version}.rpm
+Source1:        https://raw.githubusercontent.com/ente/ente/auth-v%{version}/LICENSE#/%{name}-%{version}.LICENSE
 
 ExclusiveArch:  x86_64
 
@@ -74,5 +74,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/polkit-1/actions/com.ente.auth.policy
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 4.4.27-2
+- Follow the upstream move to the ente organisation
+
 * Wed Dec 30 2026 Malte Kiefer - 4.4.27-1
 - Initial packaging

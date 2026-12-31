@@ -10,7 +10,7 @@
 
 Name:           flclash
 Version:        0.9.7
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Proxy client based on ClashMeta
 License:        GPL-3.0-only
 URL:            https://github.com/concord-net/FlClash
@@ -62,6 +62,7 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 if [ "$1" = 0 ]; then
     systemctl disable --now flclash-helper.service &>/dev/null || :
     rm -f /etc/systemd/system/flclash-helper.service
+    systemctl daemon-reload &>/dev/null || :
 fi
 
 %files
@@ -72,5 +73,8 @@ fi
 %{_datadir}/pixmaps/FlClash.png
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 0.9.7-2
+- Reload systemd after removing the helper service
+
 * Wed Dec 30 2026 Malte Kiefer - 0.9.7-1
 - Initial packaging

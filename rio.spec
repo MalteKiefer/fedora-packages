@@ -7,7 +7,7 @@
 
 Name:           rio
 Version:        0.6.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Hardware-accelerated terminal emulator
 License:        MIT
 URL:            https://rioterm.com
@@ -21,6 +21,11 @@ BuildRequires:  cpio
 BuildRequires:  rpm
 
 Requires:       hicolor-icon-theme
+Requires:       ncurses-term
+Requires:       libvulkan.so.1()(64bit)
+Requires:       libwayland-client.so.0()(64bit)
+Requires:       libxkbcommon.so.0()(64bit)
+Conflicts:      python3-rasterio
 
 %description
 Rio is a terminal emulator rendering on the GPU. This is the Wayland build.
@@ -37,6 +42,8 @@ cp %{SOURCE1} LICENSE
 
 %install
 rm -rf usr/lib/.build-id
+# ncurses-term owns the rio entries
+rm -rf usr/share/terminfo
 cp -a usr %{buildroot}/
 
 %post
@@ -52,9 +59,13 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_bindir}/rio
 %{_datadir}/applications/rio.desktop
 %{_datadir}/icons/hicolor/scalable/apps/rio.svg
-%{_datadir}/terminfo/r/*
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 0.6.1-2
+- Drop the terminfo files ncurses-term owns
+- Require the libraries loaded at runtime
+- Conflict with python3-rasterio, both ship /usr/bin/rio
+
 * Wed Dec 30 2026 Malte Kiefer - 0.6.1-1
 - Update to 0.6.1
 

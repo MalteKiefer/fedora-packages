@@ -10,7 +10,7 @@
 
 Name:           openidea
 Version:        0.1.64
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        IDE for running several coding agents in parallel
 License:        Apache-2.0
 URL:            https://github.com/l0ng-ai/openidea
@@ -27,6 +27,7 @@ Requires:       hicolor-icon-theme
 Requires:       libayatana-appindicator3.so.1()(64bit)
 Requires:       libgtk-3.so.0()(64bit)
 Requires:       libwebkit2gtk-4.1.so.0()(64bit)
+Conflicts:      open-idea
 
 %description
 OpenIDEA is an IDE with a workspace for coding agents, repackaged from the
@@ -68,6 +69,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 0.1.64-2
+- Conflict with the vendor package
+
 * Tue Dec 29 2026 Malte Kiefer - 0.1.64-1
 - Update to 0.1.64
 

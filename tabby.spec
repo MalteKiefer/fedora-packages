@@ -9,7 +9,7 @@
 
 Name:           tabby
 Version:        1.0.238
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Terminal with SSH and serial client
 License:        MIT
 URL:            https://tabby.sh
@@ -51,6 +51,7 @@ Requires:       nss
 Requires:       pango
 Requires:       systemd-libs
 Requires:       xdg-utils
+Conflicts:      tabby-terminal
 
 %description
 Tabby is a terminal emulator with an SSH, Telnet and serial client.
@@ -79,6 +80,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 update-desktop-database %{_datadir}/applications &>/dev/null || :
 gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 
+%posttrans
+[ -e %{_bindir}/tabby ] || ln -sf /opt/Tabby/tabby %{_bindir}/tabby || :
+
 %files
 %license LICENSE
 %{_bindir}/tabby
@@ -87,5 +91,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/tabby.png
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 1.0.238-2
+- Conflict with the vendor package
+- Keep the command when switching from the vendor package
+
 * Sun Dec 27 2026 Malte Kiefer - 1.0.238-1
 - Initial packaging

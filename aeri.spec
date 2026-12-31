@@ -7,9 +7,9 @@
 
 Name:           aeri
 Version:        0.5.2
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Native YouTube Music desktop app
-License:        GPL-3.0-only
+License:        GPL-3.0-only AND Apache-2.0
 URL:            https://aerimusic.app
 
 Source0:        https://github.com/grapedjuice/aeri/releases/download/v%{version}/aeri-%{version}-1.x86_64.rpm
@@ -19,7 +19,8 @@ ExclusiveArch:  x86_64
 BuildRequires:  cpio
 BuildRequires:  rpm
 
-Requires:       gstreamer1-plugins-good
+Requires:       gstreamer1-plugins-good%{?_isa}
+Recommends:     /usr/bin/parec
 Requires:       hicolor-icon-theme
 # Loaded at runtime, same list as in the upstream RPM
 Requires:       libEGL.so.1()(64bit)
@@ -68,6 +69,10 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/ytm-rs.png
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 0.5.2-2
+- Correct the license tag
+- Recommend parec
+
 * Wed Dec 30 2026 Malte Kiefer - 0.5.2-1
 - Update to 0.5.2
 

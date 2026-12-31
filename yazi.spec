@@ -6,7 +6,7 @@
 
 Name:           yazi
 Version:        26.9.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Terminal file manager
 License:        MIT
 URL:            https://github.com/sxyazi/yazi
@@ -54,6 +54,8 @@ install -Dm0644 %{SOURCE2} %{buildroot}%{_datadir}/pixmaps/yazi.png
 desktop-file-validate %{buildroot}%{_datadir}/applications/yazi.desktop
 
 %files
+%dir %{_datadir}/elvish
+%dir %{_datadir}/elvish/lib
 %license yazi-x86_64-unknown-linux-gnu/LICENSE
 %{_bindir}/yazi
 %{_bindir}/ya
@@ -69,5 +71,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/yazi.desktop
 %{_datadir}/pixmaps/yazi.png
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 26.9.1-2
+- Own the elvish directories
+
 * Thu Dec 24 2026 Malte Kiefer - 26.9.1-1
 - Initial packaging

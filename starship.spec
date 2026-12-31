@@ -7,7 +7,7 @@
 
 Name:           starship
 Version:        1.28.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Cross-shell prompt
 License:        ISC
 URL:            https://starship.rs
@@ -39,6 +39,8 @@ install -d %{buildroot}%{_datadir}/bash-completion/completions %{buildroot}%{_da
 ./starship completions elvish > %{buildroot}%{_datadir}/elvish/lib/starship.elv
 
 %files
+%dir %{_datadir}/elvish
+%dir %{_datadir}/elvish/lib
 %license LICENSE
 %{_bindir}/starship
 %{_datadir}/bash-completion/completions/starship
@@ -47,5 +49,8 @@ install -d %{buildroot}%{_datadir}/bash-completion/completions %{buildroot}%{_da
 %{_datadir}/elvish/lib/starship.elv
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 1.28.1-2
+- Own the elvish directories
+
 * Thu Dec 24 2026 Malte Kiefer - 1.28.1-1
 - Initial packaging

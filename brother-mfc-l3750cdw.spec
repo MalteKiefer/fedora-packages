@@ -8,9 +8,9 @@
 
 Name:           brother-mfc-l3750cdw
 Version:        1.0.2
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        LPR and CUPS drivers for the Brother MFC-L3750CDW
-License:        GPL-2.0-or-later AND Brother-EULA
+License:        GPL-2.0-or-later AND LicenseRef-Brother-EULA
 URL:            https://support.brother.com/g/s/id/linux/en/index.html
 
 Source0:        https://download.brother.com/welcome/dlf103934/mfcl3750cdwpdrv-%{version}-0.i386.deb
@@ -89,12 +89,18 @@ if [ $1 -eq 0 ] && command -v systemctl >/dev/null 2>&1; then
 fi
 
 %files
+%dir /opt/brother
+%dir /opt/brother/Printers
+%dir %{_datadir}/cups/model/Brother
 %{_bindir}/brprintconf_mfcl3750cdw
 %{_datadir}/cups/model/Brother/brother_mfcl3750cdw_printer_en.ppd
 %{_prefix}/lib/cups/filter/brother_lpdwrapper_mfcl3750cdw
 /opt/brother/Printers/mfcl3750cdw/
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 1.0.2-3
+- Own all directories, correct the license tag
+
 * Thu Dec 24 2026 Malte Kiefer - 1.0.2-2
 - Install the CUPS filter into /usr/lib/cups/filter where cupsd looks for it
 - Require ghostscript, which, file and the Perl modules of the filter

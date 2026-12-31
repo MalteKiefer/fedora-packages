@@ -2,9 +2,9 @@
 
 Name:           epson-inkjet-printer-escpr2
 Version:        1.2.44
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Epson Inkjet Printer Driver 2 (ESC/P-R) for Linux
-License:        LGPL-2.0-or-later
+License:        GPL-2.0-or-later AND LGPL-2.1-only AND LicenseRef-Epson-EULA
 URL:            https://support.epson.net/linux/Printer/LSB_distribution_pages/en/escpr2.php
 
 # Epson's server rejects build machines and no mirror has this driver, so the
@@ -53,7 +53,7 @@ cd %{name}-%{version}
 %make_install
 
 %files
-%license %{name}-%{version}/COPYING
+%license %{name}-%{version}/COPYING %{name}-%{version}/COPYING.LIB %{name}-%{version}/COPYING.EPSON
 %{_prefix}/lib/cups/filter/epson-escpr2
 %{_prefix}/lib/cups/filter/epson-escpr-wrapper2
 %{_datadir}/ppd/%{name}/
@@ -62,6 +62,9 @@ cd %{name}-%{version}
 %exclude %{_libdir}/libescpr2.so
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 1.2.44-2
+- Correct the license tag and ship all license texts
+
 * Thu Dec 24 2026 Malte Kiefer - 1.2.44-1
 - Update to 1.2.44, rebase bug_x86_64.patch
 - Drop the velvet paper patch, enabled upstream

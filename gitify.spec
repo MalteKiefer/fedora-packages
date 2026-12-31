@@ -10,7 +10,7 @@
 
 Name:           gitify
 Version:        8.4.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        GitHub notifications in the system tray
 License:        MIT
 URL:            https://gitify.io
@@ -78,6 +78,8 @@ rm -rf %{buildroot}/usr/lib/.build-id
 chmod -R u+w,go-w %{buildroot}
 mkdir -p %{buildroot}%{_bindir}
 ln -s /opt/Gitify/gitify %{buildroot}%{_bindir}/gitify
+touch %{buildroot}/opt/Gitify/resources/disable-auto-updates
+rm %{buildroot}/opt/Gitify/resources/package-type
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
@@ -87,6 +89,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 update-desktop-database %{_datadir}/applications &>/dev/null || :
 gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 
+%posttrans
+[ -e %{_bindir}/gitify ] || ln -sf /opt/Gitify/gitify %{_bindir}/gitify || :
+
 %files
 %license LICENSE
 %{_bindir}/gitify
@@ -95,5 +100,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 8.4.0-2
+- Disable the built-in updater, updates come from this repository
+- Keep the command when switching from the vendor package
+
 * Wed Dec 30 2026 Malte Kiefer - 8.4.0-1
 - Initial packaging

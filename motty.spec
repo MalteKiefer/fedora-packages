@@ -7,7 +7,7 @@
 
 Name:           motty
 Version:        0.5.20
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        SSH client with terminal, SFTP and port forwarding
 License:        Apache-2.0
 URL:            https://motty.page
@@ -50,6 +50,10 @@ cp %{SOURCE1} LICENSE
 
 %install
 cp -a usr %{buildroot}/
+# Outside of /usr/bin the built-in updater sees no system package it could replace
+mkdir -p %{buildroot}%{_libexecdir}
+mv %{buildroot}%{_bindir}/motty %{buildroot}%{_libexecdir}/motty
+ln -s %{_libexecdir}/motty %{buildroot}%{_bindir}/motty
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
@@ -63,11 +67,15 @@ update-mime-database %{_datadir}/mime &>/dev/null || :
 %files
 %license LICENSE
 %{_bindir}/motty
+%{_libexecdir}/motty
 %{_datadir}/applications/dev.motty.app.desktop
 %{_datadir}/icons/hicolor/*/apps/motty.png
 %{_datadir}/mime/packages/dev.motty.app.xml
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 0.5.20-2
+- Disable the built-in updater, updates come from this repository
+
 * Wed Dec 30 2026 Malte Kiefer - 0.5.20-1
 - Update to 0.5.20
 

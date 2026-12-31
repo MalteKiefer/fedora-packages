@@ -10,9 +10,9 @@
 
 Name:           hiddify
 Version:        5.9.15
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Proxy client based on sing-box
-License:        GPL-3.0-only
+License:        LicenseRef-Hiddify-Extended-GPL-3.0
 URL:            https://hiddify.com
 
 Source0:        https://github.com/hiddify/hiddify-app/releases/download/v%{version}/Hiddify-rpm-x64.rpm#/%{name}-%{version}.rpm
@@ -56,6 +56,9 @@ rm -rf %{buildroot}/usr/lib/.build-id
 chmod -R u+w,go-w %{buildroot}
 # The upstream package marks the icon as setuid and executable
 chmod 0644 %{buildroot}%{_datadir}/pixmaps/hiddify.png
+desktop=%{buildroot}%{_datadir}/applications/hiddify.desktop
+grep -q '^StartupWMClass=' $desktop || sed -i '/^\[Desktop Entry\]/a StartupWMClass=app.hiddify.com' $desktop
+grep -qx 'StartupWMClass=app.hiddify.com' $desktop
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
@@ -65,6 +68,14 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 update-desktop-database %{_datadir}/applications &>/dev/null || :
 gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 
+%preun
+if [ $1 -eq 0 ] && [ -f /etc/systemd/system/HiddifyAdminBG.service ]; then
+    systemctl disable --now HiddifyAdminBG.service &>/dev/null || :
+    rm -f /etc/systemd/system/HiddifyAdminBG.service
+    rm -rf /var/lib/hiddify-admin-bgservice
+    systemctl daemon-reload &>/dev/null || :
+fi
+
 %files
 %license LICENSE
 %{_bindir}/hiddify
@@ -73,5 +84,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/pixmaps/hiddify.png
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 5.9.15-2
+- Remove the root service on uninstall
+- Correct license tag and window class
+
 * Wed Dec 30 2026 Malte Kiefer - 5.9.15-1
 - Initial packaging

@@ -10,7 +10,7 @@
 
 Name:           electerm
 Version:        7.0.6
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Terminal with SSH, SFTP and serial client
 License:        MIT
 URL:            https://electerm.html5beta.com
@@ -78,6 +78,10 @@ rm -rf %{buildroot}/usr/lib/.build-id
 chmod -R u+w,go-w %{buildroot}
 mkdir -p %{buildroot}%{_bindir}
 ln -s /opt/electerm/electerm %{buildroot}%{_bindir}/electerm
+# 'skip-upgrade-check' is upstream's opt-out. Both strings are 35 bytes, asar offsets stay valid
+asar=%{buildroot}/opt/electerm/resources/app.asar
+[ "$(grep -aoF "module.exports = 'linux-x86_64.rpm'" "$asar" | wc -l)" -eq 1 ]
+LC_ALL=C sed -i "s/module\.exports = 'linux-x86_64\.rpm'/module.exports='skip-upgrade-check'/" "$asar"
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
@@ -89,6 +93,9 @@ update-desktop-database %{_datadir}/applications &>/dev/null || :
 gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 update-mime-database %{_datadir}/mime &>/dev/null || :
 
+%posttrans
+[ -e %{_bindir}/electerm ] || ln -sf /opt/electerm/electerm %{_bindir}/electerm || :
+
 %files
 %license LICENSE
 %{_bindir}/electerm
@@ -98,5 +105,9 @@ update-mime-database %{_datadir}/mime &>/dev/null || :
 %{_datadir}/mime/packages/electerm.xml
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 7.0.6-2
+- Disable the built-in updater, updates come from this repository
+- Keep the command when switching from the vendor package
+
 * Wed Dec 30 2026 Malte Kiefer - 7.0.6-1
 - Initial packaging

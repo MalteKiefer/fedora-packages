@@ -10,7 +10,7 @@
 
 Name:           deltachat-desktop
 Version:        2.73.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Messenger that works over e-mail
 License:        GPL-3.0-or-later
 URL:            https://delta.chat
@@ -89,6 +89,9 @@ update-desktop-database %{_datadir}/applications &>/dev/null || :
 gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 update-mime-database %{_datadir}/mime &>/dev/null || :
 
+%posttrans
+[ -e %{_bindir}/deltachat-desktop ] || ln -sf /opt/DeltaChat/deltachat-desktop %{_bindir}/deltachat-desktop || :
+
 %files
 %license LICENSE
 %{_bindir}/deltachat-desktop
@@ -98,5 +101,8 @@ update-mime-database %{_datadir}/mime &>/dev/null || :
 %{_datadir}/mime/packages/deltachat-desktop.xml
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 2.73.1-2
+- Keep the command when switching from the vendor package
+
 * Wed Dec 30 2026 Malte Kiefer - 2.73.1-1
 - Initial packaging

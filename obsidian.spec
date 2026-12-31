@@ -8,7 +8,7 @@
 
 Name:           obsidian
 Version:        1.16.2
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Knowledge base on top of a local folder of Markdown files
 License:        LicenseRef-Obsidian-EULA
 URL:            https://obsidian.md
@@ -47,6 +47,7 @@ folder of plain text Markdown files. This package repackages the
 upstream amd64 .deb with the bundled Electron runtime.
 
 %prep
+echo 'e9423adc37eda5fd60abb335a4c3b5e008c204ec90dfb59b7ab68dc557bcaeaf  %{SOURCE0}' | sha256sum -c -
 # .deb is an ar archive — extract data.tar.* from it
 cp -f %{SOURCE0} obsidian.deb
 ar x obsidian.deb
@@ -130,6 +131,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/obsidian.png
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 1.16.2-2
+- Verify the source checksum
+
 * Thu Dec 24 2026 Malte Kiefer - 1.16.2-1
 - Update to 1.16.2, desktop file renamed upstream, ship the MIME type
 

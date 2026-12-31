@@ -10,7 +10,7 @@
 
 Name:           vesktop
 Version:        1.7.3
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Discord client with Vencord preinstalled
 License:        GPL-3.0-or-later
 URL:            https://vesktop.dev
@@ -77,6 +77,8 @@ rm -rf %{buildroot}/usr/lib/.build-id
 chmod -R u+w,go-w %{buildroot}
 mkdir -p %{buildroot}%{_bindir}
 ln -s /opt/Vesktop/vesktop %{buildroot}%{_bindir}/vesktop
+# Without these files electron-updater cannot install the vendor package as root
+rm "%{buildroot}/opt/Vesktop/resources/package-type" "%{buildroot}/opt/Vesktop/resources/app-update.yml"
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
@@ -88,6 +90,9 @@ update-desktop-database %{_datadir}/applications &>/dev/null || :
 gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 update-mime-database %{_datadir}/mime &>/dev/null || :
 
+%posttrans
+[ -e %{_bindir}/vesktop ] || ln -sf /opt/Vesktop/vesktop %{_bindir}/vesktop || :
+
 %files
 %license LICENSE
 %{_bindir}/vesktop
@@ -96,5 +101,9 @@ update-mime-database %{_datadir}/mime &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Wed Dec 30 2026 Malte Kiefer - 1.7.3-2
+- Disable the built-in updater, updates come from this repository
+- Keep the command when switching from the vendor package
+
 * Wed Dec 30 2026 Malte Kiefer - 1.7.3-1
 - Initial packaging
