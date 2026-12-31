@@ -52,10 +52,10 @@ chmod -R u+w,go-w %{buildroot}
 bin=%{buildroot}%{_bindir}/cc-switch
 grep -qaF "https://dl.ccswitch.io/latest.json" "$bin"
 LC_ALL=C sed -i "s|https://dl\.ccswitch\.io/latest\.json|https://ccswit.invalid/latest.json|g" "$bin"
-! grep -qaF "https://dl.ccswitch.io/latest.json" "$bin"
+if grep -qaF "https://dl.ccswitch.io/latest.json" "$bin"; then exit 1; fi
 grep -qaF "releases/latest/download/latest.json" "$bin"
 LC_ALL=C sed -i "s|releases/latest/download/latest\.json|releases/download/v4.0.0/latest.json|g" "$bin"
-! grep -qaF "releases/latest/download/latest.json" "$bin"
+if grep -qaF "releases/latest/download/latest.json" "$bin"; then exit 1; fi
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :

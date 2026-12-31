@@ -208,8 +208,7 @@ which has a different name. Remove that one first, or use `dnf swap`.
 **Updaters.** Updates come through `dnf`. Built-in updaters are disabled where
 the package allows it. `obsidian` and `protonmail-bridge` still update
 themselves by default: turn automatic updates off in their settings (bridge
-command line: `updates autoupdates disable`). `openidea` offers updates that
-cannot install: wait for `dnf`. Never run `mqttx-cli update`. Other apps, for
+command line: `updates autoupdates disable`). Never run `mqttx-cli update`. Other apps, for
 example `aeri`, `ente-auth`, `flclash`, `gopeed`, `heroic`, `kelivo`,
 `mattermost-desktop`, `mongodb-compass`, `mongodb-compass-readonly`, `mqttx`,
 `nuclear`, `proton-authenticator`, `tabby`, `ytdownloader` and `zettlr`, can

@@ -51,7 +51,7 @@ chmod -R u+w,go-w %{buildroot}
 bin=%{buildroot}%{_bindir}/rcui
 grep -qaF "rclone-ui-update.json" "$bin"
 LC_ALL=C sed -i "s|rclone-ui-update\.json|rclone-ui-absent.json|g" "$bin"
-! grep -qaF "rclone-ui-update.json" "$bin"
+if grep -qaF "rclone-ui-update.json" "$bin"; then exit 1; fi
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :

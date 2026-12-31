@@ -10,7 +10,7 @@
 
 Name:           openidea
 Version:        0.1.64
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        IDE for running several coding agents in parallel
 License:        Apache-2.0
 URL:            https://github.com/l0ng-ai/openidea
@@ -52,6 +52,12 @@ cp -a root/. %{buildroot}/
 rm -rf %{buildroot}/usr/lib/.build-id
 # Nothing may be writable for other users
 chmod -R u+w,go-w %{buildroot}
+# The update always fails against Conflicts: open-idea. The variable replaces every endpoint,
+# a value that is no URL makes the automatic check only log a warning.
+sed -i 's|^Exec=openidea|Exec=env OPENIDEA_UPDATE_ENDPOINT=disabled openidea|' %{buildroot}%{_datadir}/applications/OpenIDEA.desktop
+grep -q '^Exec=env OPENIDEA_UPDATE_ENDPOINT=disabled openidea' %{buildroot}%{_datadir}/applications/OpenIDEA.desktop
+install -d %{buildroot}%{_prefix}/lib/environment.d
+echo 'OPENIDEA_UPDATE_ENDPOINT=disabled' >%{buildroot}%{_prefix}/lib/environment.d/60-openidea.conf
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
@@ -64,11 +70,15 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %files
 %license LICENSE
 %{_bindir}/openidea
+%{_prefix}/lib/environment.d/60-openidea.conf
 /usr/lib/OpenIDEA
 %{_datadir}/applications/OpenIDEA.desktop
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 0.1.64-3
+- Disable the built-in updater, it could never install
+
 * Wed Dec 30 2026 Malte Kiefer - 0.1.64-2
 - Conflict with the vendor package
 

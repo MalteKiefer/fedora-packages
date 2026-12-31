@@ -49,7 +49,7 @@ chmod -R u+w,go-w %{buildroot}
 bin=%{buildroot}%{_bindir}/yaak-app-client
 grep -qaF "https://update.yaak.app/check/" "$bin"
 LC_ALL=C sed -i "s|https://update\.yaak\.app/check/|https://updates.invalid/check/|g" "$bin"
-! grep -qaF "https://update.yaak.app/check/" "$bin"
+if grep -qaF "https://update.yaak.app/check/" "$bin"; then exit 1; fi
 
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
