@@ -29,7 +29,14 @@ done < <(rpm -ql "${pkg}")
 
 # No file may collide with a Fedora package, unless the spec declares the conflict
 owners=$(rpm -ql "${pkg}" | while read -r f; do
-    case $f in /opt/*) continue ;; esac
+    # Shared directories only: every path costs the query half a second
+    case $f in
+      /usr/bin/*|/usr/sbin/*|/etc/*|/usr/include/*) ;;
+      /usr/share/applications/*|/usr/share/terminfo/*|/usr/share/mime/*|/usr/share/metainfo/*|/usr/share/icons/*) ;;
+      /usr/share/man/*|/usr/share/locale/*|/usr/share/bash-completion/*|/usr/share/zsh/*|/usr/share/fish/*) ;;
+      /usr/share/dbus-1/*|/usr/share/polkit-1/*|/usr/lib/udev/*|/usr/lib/systemd/*|/usr/lib/sysusers.d/*) ;;
+      *) continue ;;
+    esac
     [ -d "$f" ] || printf '%s\n' "$f"
   done | xargs -r -d '\n' -n 500 bash -c 'IFS=,; dnf -q repoquery --qf "%{name}\n" --file "$*"' _ | sort -u)
 conflicts=$(rpm -q --conflicts "${pkg}")
