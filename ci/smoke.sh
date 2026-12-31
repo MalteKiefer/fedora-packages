@@ -67,8 +67,8 @@ print_test() {
   echo "test page" > /tmp/page.txt
   lp -d test /tmp/page.txt
   for _ in $(seq 60); do [ -s /tmp/printed.prn ] && [ -z "$(lpstat -W not-completed)" ] && break; sleep 2; done
-  [ -s /tmp/printed.prn ] || { tail -50 /var/log/cups/error_log; fail "no printer data"; }
-  [ -z "$(lpstat -W not-completed)" ] || { tail -50 /var/log/cups/error_log; fail "print job not completed"; }
+  [ -s /tmp/printed.prn ] || { tail -50 /var/log/cups/error_log 2>/dev/null || :; fail "no printer data"; }
+  [ -z "$(lpstat -W not-completed)" ] || { tail -50 /var/log/cups/error_log 2>/dev/null || :; fail "print job not completed"; }
 }
 
 ppd_of() { rpm -ql "${pkg}" | grep -E "$1" | sed -n 1p; }
