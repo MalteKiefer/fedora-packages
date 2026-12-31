@@ -60,10 +60,10 @@ jobs:
           done
           exit 1
 
-  # main may already carry the new version, so nothing would propose it again
+  # A failed build leaves the package old, a failed merge or submission leaves it unpublished
   notify:
-    needs: merge
-    if: ${{ !cancelled() && needs.merge.result == 'failure' }}
+    needs: [build, merge]
+    if: ${{ !cancelled() && (needs.build.result != 'success' || needs.merge.result == 'failure') }}
     runs-on: ubuntu-latest
     permissions:
       issues: write
@@ -73,7 +73,10 @@ jobs:
           GH_REPO: ${{ github.repository }}
           SPECS: ${{ inputs.specs }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: >
-          gh issue create --assignee "${GITHUB_REPOSITORY_OWNER}"
-          --title "Update not submitted to COPR: ${SPECS}"
-          --body "Merging or submitting failed, check ${RUN_URL}"
+        run: |
+          export TITLE="Update failed: ${SPECS}"
+          # The same version can run several times
+          open=$(gh issue list --state open --limit 200 --json title --jq '[.[] | select(.title == env.TITLE)] | length')
+          [ "${open}" = 0 ] || exit 0
+          gh issue create --assignee "${GITHUB_REPOSITORY_OWNER}" --title "${TITLE}" \
+            --body "Building, testing, merging or submitting failed, check ${RUN_URL}"

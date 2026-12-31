@@ -8,6 +8,7 @@ on:
     paths:
       - '*.spec'
       - '*.patch'
+      - '*.sig'
       - '.github/workflows/copr-build.yml'
   workflow_dispatch:
     inputs:
@@ -22,12 +23,6 @@ on:
 
 permissions:
   contents: read
-
-concurrency:
-  group: copr-build-${{ github.ref }}
-  cancel-in-progress: false
-  # Keep every pending run: each one only builds the specs of its own push.
-  queue: max
 
 jobs:
   select:
@@ -63,15 +58,20 @@ jobs:
             fi
             CHANGED=$(git diff --name-only "${BEFORE_SHA}" "${AFTER_SHA}")
             SPECS=$(grep -E '^[^/]+\.spec$' <<< "${CHANGED}" || true)
-            # A changed patch rebuilds the specs that use it
-            for patch in $(grep -E '^[^/]+\.patch$' <<< "${CHANGED}" || true); do
+            # A changed patch or signature rebuilds the specs that use it
+            for patch in $(grep -E '^[^/]+\.(patch|sig)$' <<< "${CHANGED}" || true); do
               SPECS+=$'\n'$(grep -lF "${patch}" -- *.spec || true)
             done
           fi
 
           # Only existing spec files in the repository root, nothing that could be an option or a path
           JSON=$(while IFS= read -r spec; do
-              if [[ ${spec} =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*\.spec$ && -f ${spec} ]]; then echo "${spec}"; fi
+              if [[ ${spec} =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*\.spec$ && -f ${spec} ]]; then
+                echo "${spec}"
+              elif [ -n "${MANUAL_SPECS}" ] && [ -n "${spec}" ]; then
+                echo "::error::Not a spec file of this repository: ${spec}" >&2
+                exit 1
+              fi
             done <<< "${SPECS}" | sort -u | jq -Rnc '[inputs]')
           echo "specs=${JSON}" >> "${GITHUB_OUTPUT}"
           echo "Building: ${JSON}"
@@ -114,7 +114,8 @@ jobs:
   submit:
     needs: [select, srpm]
     # One failed SRPM must not hold back the others
-    if: ${{ !cancelled() && needs.select.result == 'success' && needs.select.outputs.specs != '[]' }}
+    # Only main is published: a manual run from a branch builds the SRPMs and stops
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.select.result == 'success' && needs.select.outputs.specs != '[]' }}
     runs-on: ubuntu-latest
     container:
       image: fedora:44
@@ -181,13 +182,24 @@ jobs:
           failed=0
           [ "${#FAILED[@]}" -eq 0 ] || failed=1
           if [ "${#IDS[@]}" -gt 0 ]; then
-            rc=0
-            timeout 4h copr-cli watch-build "${IDS[@]}" || rc=$?
-            case ${rc} in
-              0) ;;
-              4) echo "::error::A build failed in COPR"; failed=1 ;;
-              *) echo "::warning::Stopped watching the builds (exit ${rc}), check them in COPR" ;;
-            esac
+            # A build that is not confirmed counts as failed: it would not be proposed again.
+            # Polling errors of COPR are retried until the deadline.
+            deadline=$((SECONDS + 4 * 3600))
+            while true; do
+              rc=0
+              timeout $((deadline - SECONDS)) copr-cli watch-build "${IDS[@]}" || rc=$?
+              case ${rc} in
+                0) break ;;
+                4) echo "::error::A build failed in COPR"; failed=1; break ;;
+              esac
+              if [ $((deadline - SECONDS)) -le 120 ]; then
+                echo "::error::Could not confirm the builds (exit ${rc}), check them in COPR"
+                failed=1
+                break
+              fi
+              echo "::warning::Watching the builds failed (exit ${rc}), trying again"
+              sleep 60
+            done
           fi
           exit "${failed}"
 
