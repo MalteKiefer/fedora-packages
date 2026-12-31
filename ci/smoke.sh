@@ -43,9 +43,16 @@ conflicts=$(rpm -q --conflicts "${pkg}")
 for owner in ${owners}; do
   [ "${owner}" != "${pkg}" ] || continue
   ! grep -E "^${owner//+/\\+}( |\$)" <<< "${conflicts}" >/dev/null || continue
+  rpm -q "${owner}" >/dev/null 2>&1 && had=1 || had=
   # Identical files may be shared, so only rpm can tell
-  log=$(dnf -y install "${owner}" 2>&1) || true
+  ok=1
+  log=$(dnf -y install "${owner}" 2>&1) || ok=
   ! grep -E 'conflicts (with )?file|file .* conflicts' <<< "${log}" >/dev/null || fail "file conflict with ${owner}: ${log}"
+  # Only a conflict the owner declares excuses a failed installation
+  [ -n "${ok}" ] || grep -E "conflicts with ${pkg//+/\\+}([ <>=-]|\$)" <<< "${log}" >/dev/null ||
+    fail "cannot install ${owner}, file conflict not ruled out: ${log}"
+  # One owner must not block the next one
+  [ -n "${had}" ] || [ -z "${ok}" ] || dnf -y -q remove --no-autoremove "${owner}" >/dev/null || :
 done
 
 # Start a GUI on a virtual display and expect it to survive
@@ -56,7 +63,7 @@ gui() {
       WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 bash -c '
     mkdir -p -m 700 $XDG_RUNTIME_DIR
     Xvfb :9 -screen 0 1280x800x24 >/dev/null 2>&1 & x=$!; sleep 2
-    DISPLAY=:9 dbus-run-session -- bash -c '\''"$@" >/tmp/gui.log 2>&1 & p=$!; sleep 25; kill -0 $p; r=$?; if xwininfo -root -tree | grep -F "\"Error\": (" >/dev/null; then echo "error dialog on screen" >&2; r=1; fi; kill $p 2>/dev/null; exit $r'\'' _ "$@"
+    DISPLAY=:9 dbus-run-session -- bash -c '\''"$@" >/tmp/gui.log 2>&1 & p=$!; sleep 25; kill -0 $p; r=$?; if xwininfo -root -tree | grep -E "\"(Error|Goose Failed to Start)\": \(" >/dev/null; then echo "error dialog on screen" >&2; r=1; fi; kill $p 2>/dev/null; exit $r'\'' _ "$@"
     r=$?; kill $x; exit $r' _ "$@" || { tail -30 /tmp/gui.log; fail "$1 exited or showed an error"; }
   # Electron stays alive after an exception in its main process
   ! grep -F 'A JavaScript error occurred in the main process' /tmp/gui.log >/dev/null || { tail -30 /tmp/gui.log; fail "$1: main process error"; }
