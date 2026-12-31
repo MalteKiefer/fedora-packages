@@ -1,106 +1,26 @@
-# super-productivity for Fedora (COPR), repack of the official .rpm
+commit 68004106680b0fdb952c39a742666125ae61a312
+Author: Malte Kiefer <malte.kiefer@kiefer-networks.de>
+Date:   Thu Dec 31 04:28:27 2026 +0100
 
-# Prebuilt upstream binaries: no debuginfo, no stripping or shebang rewriting
-%global         debug_package %{nil}
-%global         _build_id_links none
-%global         __os_install_post %{nil}
-# Bundled libraries are private
-%global         __provides_exclude_from ^/opt/Super.*$
-%global         __requires_exclude_from ^/opt/Super.*$
+    Verify the jdownloader2 AUR snapshot
 
-Name:           super-productivity
-Version:        20.4.0
-Release:        2%{?dist}
-Summary:        To-do list and time tracker
-License:        MIT
-URL:            https://super-productivity.com
-
-Source0:        https://github.com/super-productivity/super-productivity/releases/download/v%{version}/superProductivity-x86_64.rpm#/%{name}-%{version}.rpm
-Source1:        https://raw.githubusercontent.com/super-productivity/super-productivity/v%{version}/LICENSE#/%{name}-%{version}.LICENSE
-
-ExclusiveArch:  x86_64
-
-BuildRequires:  rpm
-BuildRequires:  tar
-
-Requires:       alsa-lib
-Requires:       at-spi2-core
-Requires:       cairo
-Requires:       cups-libs
-Requires:       dbus-libs
-Requires:       expat
-Requires:       glib2
-Requires:       gtk3
-Requires:       hicolor-icon-theme
-Requires:       libdrm
-Requires:       libnotify
-Requires:       libsecret
-Requires:       libX11
-Requires:       libxcb
-Requires:       libXcomposite
-Requires:       libXdamage
-Requires:       libXext
-Requires:       libXfixes
-Requires:       libxkbcommon
-Requires:       libXrandr
-Requires:       libXScrnSaver
-Requires:       libXtst
-Requires:       mesa-libgbm
-Requires:       nspr
-Requires:       nss
-Requires:       pango
-Requires:       systemd-libs
-Requires:       xdg-utils
-Conflicts:      superProductivity
-
-%description
-Super Productivity is a to-do list, time tracker and daily planner.
-Repackaged from the upstream RPM.
-
-%prep
-echo '156ed230f8be71b5b3203acb2bc576b116726b647c742a670026af8c06f09308  %{SOURCE0}' | sha256sum -c -
-echo '2e279de19632b5694d24b0ac06fd5b837ec487bf821302d9ce195379850a5fcb  %{SOURCE1}' | sha256sum -c -
-rm -rf root payload.tar
-mkdir root
-# rpm2archive also reads payloads that rpm2cpio cannot convert
-rpm2archive - <%{SOURCE0} >payload.tar
-tar -xf payload.tar -C root
-cp %{SOURCE1} LICENSE
-
-%build
-# Prebuilt, nothing to compile.
-
-%install
-mkdir -p %{buildroot}
-cp -a root/. %{buildroot}/
-rm -rf %{buildroot}/usr/lib/.build-id
-# Nothing may be writable for other users
-chmod -R u+w,go-w %{buildroot}
-mkdir -p %{buildroot}%{_bindir}
-ln -s "/opt/Super Productivity/superproductivity" %{buildroot}%{_bindir}/superproductivity
-
-%post
-update-desktop-database %{_datadir}/applications &>/dev/null || :
-gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
-
-%postun
-update-desktop-database %{_datadir}/applications &>/dev/null || :
-gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
-
-%posttrans
-[ -e %{_bindir}/superproductivity ] || ln -sf "/opt/Super Productivity/superproductivity" %{_bindir}/superproductivity || :
-
-%files
-%license LICENSE
-%{_bindir}/superproductivity
-"/opt/Super Productivity"
-%{_datadir}/applications/superproductivity.desktop
-%{_datadir}/icons/hicolor/*/apps/*
-
-%changelog
-* Wed Dec 30 2026 Malte Kiefer - 20.4.0-2
-- Conflict with the vendor package
-- Keep the command when switching from the vendor package
-
-* Tue Dec 29 2026 Malte Kiefer - 20.4.0-1
-- Initial packaging
+diff --git a/jdownloader2.spec b/jdownloader2.spec
+index 77adefa..8664488 100644
+--- a/jdownloader2.spec
++++ b/jdownloader2.spec
+@@ -51,6 +51,7 @@ headless variant. JDownloader itself runs its own auto-updater on first
+ launch, fetching JDownloader.jar into /opt/JDownloader.
+ 
+ %prep
++echo 'bd67331aaedb5dfd689f137d7a437bde7574958870bab2aeb97ca32dba9aaac1  %{SOURCE0}' | sha256sum -c -
+ %setup -q -n aur-%{aur_commit}
+ # A broken download would stay as JDownloader.jar and never be fetched again
+ sed -i 's|! curl -o JDownloader.jar \([^;]*\);|! { curl -fLo JDownloader.jar.part \1 \&\& mv JDownloader.jar.part JDownloader.jar; };|' functions.sh
+@@ -153,6 +154,7 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
+ %changelog
+ * Wed Dec 30 2026 Malte Kiefer - 2.0-25
+ - Never keep a partly downloaded JAR
++- Verify the source checksum
+ 
+ * Thu Dec 24 2026 Malte Kiefer - 2.0-24
+ - Create the jdownloader user required by the service and wrappers
