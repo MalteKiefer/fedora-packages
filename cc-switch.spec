@@ -6,8 +6,8 @@
 %global         __os_install_post %{nil}
 
 Name:           cc-switch
-Version:        4.0.66
-Release:        2%{?dist}
+Version:        4.0.67
+Release:        1%{?dist}
 Summary:        Configuration manager for AI coding tools
 License:        MIT
 URL:            https://github.com/farion1231/cc-switch
@@ -29,7 +29,7 @@ CC Switch switches providers and settings of AI coding command line tools.
 Repackaged from the upstream RPM.
 
 %prep
-echo '848faf72c88fd1441096a647afc858be5f5c3f66e3c82c62c112b563e0b41402  %{SOURCE0}' | sha256sum -c -
+echo '6e1aa581b684663efa2e6e43d796b109d03992684bd94dab8805b3bd47f00e2f  %{SOURCE0}' | sha256sum -c -
 echo '912b6a597d10c43b40a0909349ed95b052b17efb6502b4898e1b35dafb896755  %{SOURCE1}' | sha256sum -c -
 rm -rf root payload.tar
 mkdir root
@@ -72,6 +72,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 4.0.67-1
+- Update to 4.0.67
+
 * Thu Dec 31 2026 Malte Kiefer - 4.0.66-2
 - Disable the built-in updater, it installed the vendor RPM over this package
 
