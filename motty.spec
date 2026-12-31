@@ -6,7 +6,7 @@
 %global         __os_install_post %{nil}
 
 Name:           motty
-Version:        0.5.21
+Version:        0.5.23
 Release:        1%{?dist}
 Summary:        SSH client with terminal, SFTP and port forwarding
 License:        Apache-2.0
@@ -40,7 +40,7 @@ Motty is an SSH, SFTP, VNC and RDP client with port forwarding in one native
 window, repackaged from the upstream RPM.
 
 %prep
-echo '74f0fad9fbd0510e804687ffe199ca67643eebe32e887e710d3cc8dda0cd03b3  %{SOURCE0}' | sha256sum -c -
+echo '91709641d36ad42b7f0afde74b9082f41d3f227a1abe818de7eea459d2e3e488  %{SOURCE0}' | sha256sum -c -
 echo 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  %{SOURCE1}' | sha256sum -c -
 rpm2cpio %{SOURCE0} | cpio -idm --quiet
 cp %{SOURCE1} LICENSE
@@ -73,6 +73,9 @@ update-mime-database %{_datadir}/mime &>/dev/null || :
 %{_datadir}/mime/packages/dev.motty.app.xml
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 0.5.23-1
+- Update to 0.5.23
+
 * Thu Dec 31 2026 Malte Kiefer - 0.5.21-1
 - Update to 0.5.21
 
