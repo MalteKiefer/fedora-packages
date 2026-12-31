@@ -5,7 +5,7 @@ on:
     inputs:
       fedora:
         required: true
-        type: number
+        type: string
       specs:
         description: 'JSON list of spec files.'
         required: true
@@ -17,6 +17,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Downloads retry for up to 80 minutes
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
@@ -29,7 +31,7 @@ jobs:
       - name: Install tools
         run: dnf -y install git rpm-build rpmdevtools make curl which findutils 'dnf5-command(builddep)'
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build
         env:

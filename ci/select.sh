@@ -17,6 +17,8 @@ elif [ -n "${BASE_SHA:-}" ]; then
     [[ ${file} == *.sig ]] && specs+=$'\n'tutanota-desktop.spec
     [[ ${file} == *.tar.gz ]] && specs+=$'\n'epson-inkjet-printer-escpr2.spec
   done
+  # A deleted spec or a foreign file in ci/tests must not hide the fallback below
+  specs=$(for s in ${specs}; do [ ! -f "$s" ] || echo "$s"; done)
   # Shared tooling: a pull request without any package tests all of them, one with
   # packages only tests those. The weekly run covers the rest.
   if [ -z "${specs//[[:space:]]/}" ] &&

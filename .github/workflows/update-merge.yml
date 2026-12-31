@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        fedora: [43, 44, 45]
+        fedora: ['43', '44', '45']
     name: Fedora ${{ matrix.fedora }}
     uses: ./.github/workflows/build-fedora.yml
     with:
@@ -52,4 +52,28 @@ jobs:
 
       # A merge made with GITHUB_TOKEN does not trigger the push event
       - name: Submit to COPR
-        run: gh workflow run copr-build.yml --ref main -f specs="$(jq -r 'join(" ")' <<< "${SPECS}")"
+        run: |
+          specs=$(jq -r 'join(" ")' <<< "${SPECS}")
+          for try in 1 2 3; do
+            gh workflow run copr-build.yml --ref main -f specs="${specs}" && exit 0
+            sleep $((try * 30))
+          done
+          exit 1
+
+  # main may already carry the new version, so nothing would propose it again
+  notify:
+    needs: merge
+    if: ${{ !cancelled() && needs.merge.result == 'failure' }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SPECS: ${{ inputs.specs }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: >
+          gh issue create --assignee "${GITHUB_REPOSITORY_OWNER}"
+          --title "Update not submitted to COPR: ${SPECS}"
+          --body "Merging or submitting failed, check ${RUN_URL}"
