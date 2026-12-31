@@ -8,7 +8,7 @@
 %global         __requires_exclude_from ^/usr/lib/claude-desktop/.*$
 
 Name:           claude-desktop
-Version:        20.10192.1
+Version:        20.12914.0
 Release:        1%{?dist}
 Summary:        Claude AI desktop app
 License:        LicenseRef-Anthropic-Proprietary
@@ -69,7 +69,7 @@ Official Claude desktop application by Anthropic, repackaged from the
 upstream Debian package. The apt repository setup of the .deb is not used.
 
 %prep
-echo '0c9cffaaa1a3d0f8e52b950351eeb9338f110a67ebf2a2dfedb017aed05a2b61  %{SOURCE0}' | sha256sum -c -
+echo 'eba23f1f2c15e93b358158a7f6a74507b865f77c7aabdd56d8d7aecab01f06ba  %{SOURCE0}' | sha256sum -c -
 ar x %{SOURCE0}
 tar -xf data.tar.xz
 
@@ -100,6 +100,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/doc/claude-desktop
 
 %changelog
+* Thu Dec 31 2026 Malte Kiefer - 20.12914.0-1
+- Update to 20.12914.0
+
 * Wed Dec 30 2026 Malte Kiefer - 20.10192.1-1
 - Update to 20.10192.1
 
