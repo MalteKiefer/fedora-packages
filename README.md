@@ -62,7 +62,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 | [`electerm`](https://electerm.html5beta.com) | Terminal with SSH, SFTP and serial client | MIT |
 | [`ghostty`](https://ghostty.org) | Fast terminal emulator with native UI | MIT |
 | [`motty`](https://motty.page) | SSH, SFTP, VNC and RDP client | Apache-2.0 |
-| [`rio`](https://rioterm.com) | Hardware accelerated terminal emulator | MIT |
+| [`rio`](https://rioterm.com) | Hardware accelerated terminal emulator (Wayland, `rio-x11` for X11) | MIT |
 | [`starship`](https://starship.rs) | Cross shell prompt | ISC |
 | [`tabby`](https://tabby.sh) | Terminal with SSH and serial client | MIT |
 | [`waveterm`](https://waveterm.dev) | Terminal with inline previews and editor | Apache-2.0 |

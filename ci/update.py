@@ -498,6 +498,8 @@ def apply(name, new, extra):
             text = re.sub(r"(%global\s+upstream_build\s+)\d+", rf"\g<1>{extra}", text)
         url = f"https://github.com/{repo}/releases/download/{prefix}{new}/{asset.format(v=new, build=extra)}"
         text = set_checksum(text, 0, sha256(url))
+        if name == "rio":
+            text = set_checksum(text, 2, sha256(url.replace("_wayland.rpm", "_x11.rpm")))
         if name not in NO_LICENSE:
             text = set_checksum(text, 1, sha256(f"https://raw.githubusercontent.com/{repo}/{prefix}{new}/{LICENSE_FILES.get(name, 'LICENSE')}"))
     elif name == "ghostty":
