@@ -6,7 +6,7 @@
 %global         __os_install_post %{nil}
 
 Name:           ipscan
-Version:        3.12.2
+Version:        3.12.3
 Release:        1%{?dist}
 Summary:        Angry IP Scanner, a network scanner
 License:        GPL-2.0-or-later
@@ -29,7 +29,7 @@ Angry IP Scanner scans addresses and ports of a network.
 Repackaged from the upstream RPM.
 
 %prep
-echo '162f588a5c21dbef7bc2ca8e97fc2006ef23be453e0f5fd330135aded3c32cf7  %{SOURCE0}' | sha256sum -c -
+echo '1abdd0a6071fbcf7b8f28f2e6955a62f3b4d790c8802f3541db56fc68a529c57  %{SOURCE0}' | sha256sum -c -
 echo '97482b9b80d03b329b0cbae11e9042d1c9ba1d879e2aa5204fb575f63989fa6a  %{SOURCE1}' | sha256sum -c -
 rm -rf root payload.tar
 mkdir root
@@ -64,5 +64,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/pixmaps/net.azib.ipscan.png
 
 %changelog
+* Fri Jan 01 2027 Malte Kiefer - 3.12.3-1
+- Update to 3.12.3
+
 * Wed Dec 30 2026 Malte Kiefer - 3.12.2-1
 - Initial packaging
