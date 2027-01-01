@@ -9,7 +9,7 @@
 %global         __requires_exclude ^(libapp|libdartjni|libdesktop_drop_plugin|libdesktop_multi_window_plugin|libflutter_linux_gtk|libgopeed|libgtk_plugin|libjvm|libopen_dir_linux_plugin|libscreen_retriever_linux_plugin|libtray_manager_plugin|liburi_content_plugin|liburl_launcher_linux_plugin|libwindow_manager_plugin)\.so
 
 Name:           gopeed
-Version:        2.0.0
+Version:        2.1.0
 Release:        1%{?dist}
 Summary:        Download manager for HTTP, BitTorrent and magnet links
 License:        GPL-3.0-only
@@ -52,7 +52,7 @@ Requires:       libwebkit2gtk-4.1.so.0()(64bit)
 Gopeed is a download manager, repackaged from the upstream RPM.
 
 %prep
-echo '15c9ef3dfeeae5ca4893a60298e453f2fb37b89c19b3ee1c51b9567ba6b57a13  %{SOURCE0}' | sha256sum -c -
+echo 'f820e842716bc276447a1b4c46fe9ce0b94469c7ad2dadeaff1136df6c846a67  %{SOURCE0}' | sha256sum -c -
 echo '3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986  %{SOURCE1}' | sha256sum -c -
 rm -rf root payload.tar
 mkdir root
@@ -87,5 +87,8 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Fri Jan 01 2027 Malte Kiefer - 2.1.0-1
+- Update to 2.1.0
+
 * Tue Dec 29 2026 Malte Kiefer - 2.0.0-1
 - Initial packaging
