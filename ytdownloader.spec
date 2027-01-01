@@ -9,8 +9,8 @@
 %global         __requires_exclude_from ^/opt/YTDownloader.*$
 
 Name:           ytdownloader
-Version:        4.3.0
-Release:        2%{?dist}
+Version:        5.0.0
+Release:        1%{?dist}
 Summary:        Download videos and audio from many sites
 License:        GPL-3.0-only
 URL:            https://ytdn.netlify.app
@@ -58,7 +58,7 @@ ytDownloader is a graphical front end for yt-dlp.
 Repackaged from the upstream RPM.
 
 %prep
-echo '1e78bd53f6e82c9a68625f53b40abfcf77f7c745d388aa6b8b4a58c00b96c151  %{SOURCE0}' | sha256sum -c -
+echo 'f2f9bb877ad7442c35db6f703a8a139e2c85ca4b59722aacacd3d6d134b2752b  %{SOURCE0}' | sha256sum -c -
 echo '3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986  %{SOURCE1}' | sha256sum -c -
 rm -rf root payload.tar
 mkdir root
@@ -98,6 +98,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/icons/hicolor/*/apps/*
 
 %changelog
+* Fri Jan 01 2027 Malte Kiefer - 5.0.0-1
+- Update to 5.0.0
+
 * Wed Dec 30 2026 Malte Kiefer - 4.3.0-2
 - Keep the command when switching from the vendor package
 
