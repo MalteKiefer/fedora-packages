@@ -9,7 +9,7 @@
 %global         __requires_exclude ^(libQt6Core|libQt6DBus|libQt6Gui|libQt6Network|libQt6Svg|libQt6WaylandClient|libQt6Widgets|libQt6WlShellIntegration|libQt6XcbQpa|libadwaita|libbradient|libcomposeplatforminputcontextplugin|libfullscreen-shell-v1|libibusplatforminputcontextplugin|libivi-shell|libjvm|libqcertonlybackend|libqgif|libqgtk3|libqico|libqjpeg|libqopensslbackend|libqsvg|libqsvgicon|libqt-shell|libqwayland|libqxcb|libqxdgdesktopportal|libwl-shell-plugin|libxcb-cursor|libxcb-util|libxdg-shell)\.so
 
 Name:           throne
-Version:        1.5.0
+Version:        1.5.1
 Release:        1%{?dist}
 Summary:        Proxy configuration manager based on sing-box
 License:        GPL-3.0-or-later
@@ -61,7 +61,7 @@ Throne is a Qt based proxy configuration manager with sing-box as backend,
 repackaged from the upstream RPM. It includes a headless service and thronectl.
 
 %prep
-echo 'ec80fbac8cbb2a19f02486e3434de62509775d080216c82dc5fc606c7df18ed1  %{SOURCE0}' | sha256sum -c -
+echo '1cb98d06a947327b33c71a3539038a7913f356f44e20b4e93e583c92d8dc24e4  %{SOURCE0}' | sha256sum -c -
 echo '3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986  %{SOURCE1}' | sha256sum -c -
 rm -rf root payload.tar
 mkdir root
@@ -102,6 +102,9 @@ update-desktop-database %{_datadir}/applications &>/dev/null || :
 %{_datadir}/applications/Throne.desktop
 
 %changelog
+* Fri Jan 01 2027 Malte Kiefer - 1.5.1-1
+- Update to 1.5.1
+
 * Tue Dec 29 2026 Malte Kiefer - 1.5.0-1
 - Update to 1.5.0
 
