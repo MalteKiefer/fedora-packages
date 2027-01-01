@@ -9,8 +9,8 @@
 %global         __requires_exclude ^(hiddify-core|libapp|libdynamic_color_plugin|libflutter_linux_gtk|libgtk_plugin|libscreen_retriever_linux_plugin|libsentry|libsqlite3_flutter_libs_plugin|libtray_manager_plugin|liburl_launcher_linux_plugin|libwindow_manager_plugin)\.so|^libcurl\\.so\\.4\\(CURL_OPENSSL_4\\)
 
 Name:           hiddify
-Version:        5.9.15
-Release:        2%{?dist}
+Version:        6.4.0
+Release:        1%{?dist}
 Summary:        Proxy client based on sing-box
 License:        LicenseRef-Hiddify-Extended-GPL-3.0
 URL:            https://hiddify.com
@@ -36,8 +36,8 @@ Hiddify is a proxy client for several protocols.
 Repackaged from the upstream RPM.
 
 %prep
-echo '1886aa0c795581a9eb5cac6e06db8313979a0109fb0a61d9d32c529eb3f883f0  %{SOURCE0}' | sha256sum -c -
-echo 'd1e6e757946bdb08379a19ab48e7151dbe5f809a259e0cfbdf782bed72526499  %{SOURCE1}' | sha256sum -c -
+echo '531cd618f111124afe442fc06458903ae92c4cf88c6c7b898abbb889d714e97f  %{SOURCE0}' | sha256sum -c -
+echo '3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986  %{SOURCE1}' | sha256sum -c -
 rm -rf root payload.tar
 mkdir root
 # rpm2archive also reads payloads that rpm2cpio cannot convert
@@ -84,6 +84,9 @@ fi
 %{_datadir}/pixmaps/hiddify.png
 
 %changelog
+* Fri Jan 01 2027 Malte Kiefer - 6.4.0-1
+- Update to 6.4.0
+
 * Wed Dec 30 2026 Malte Kiefer - 5.9.15-2
 - Remove the root service on uninstall
 - Correct license tag and window class
