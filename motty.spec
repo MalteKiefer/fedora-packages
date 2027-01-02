@@ -58,11 +58,9 @@ ln -s %{_libexecdir}/motty %{buildroot}%{_bindir}/motty
 %post
 update-desktop-database %{_datadir}/applications &>/dev/null || :
 gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
-update-mime-database %{_datadir}/mime &>/dev/null || :
 %postun
 update-desktop-database %{_datadir}/applications &>/dev/null || :
 gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
-update-mime-database %{_datadir}/mime &>/dev/null || :
 
 %files
 %license LICENSE
@@ -70,7 +68,6 @@ update-mime-database %{_datadir}/mime &>/dev/null || :
 %{_libexecdir}/motty
 %{_datadir}/applications/dev.motty.app.desktop
 %{_datadir}/icons/hicolor/*/apps/motty.png
-%{_datadir}/mime/packages/dev.motty.app.xml
 
 %changelog
 * Sat Jan 02 2027 Malte Kiefer - 0.5.25-1
