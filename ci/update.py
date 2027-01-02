@@ -319,6 +319,7 @@ SOURCES.update({
     "proton-pass": functools.partial(proton, "PassDesktop/linux/x64"),
     "proton-meet": functools.partial(proton, "meet/linux"),
     "lumo": lumo,
+    "coffer": functools.partial(latest, "MalteKiefer/coffer", "v"),
     "brother-mfc-l3750cdw": functools.partial(brother, "MFCL3750CDW"),
     "brother-mfc-l3770cdw": functools.partial(brother, "MFCL3770CDW"),
     "ghostty": ghostty,
@@ -494,6 +495,8 @@ def apply(name, new, extra):
         text = set_checksum(text, 0, sha256(f"https://proton.me/download/meet/linux/{new}/ProtonMeet-desktop.rpm"))
     elif name == "lumo":
         text = set_checksum(text, 0, sha256(f"https://proton.me/download/lumo/linux/{new}/Lumo-{new}-1.x86_64.rpm"))
+    elif name == "coffer":
+        text = set_checksum(text, 0, sha256(f"https://github.com/MalteKiefer/coffer/archive/refs/tags/v{new}/coffer-{new}.tar.gz"))
     elif name == "mattermost-desktop":
         text = set_checksum(text, 0, sha256(f"https://releases.mattermost.com/desktop/{new}/mattermost-desktop-{new}-linux-x86_64.rpm"))
     elif name in ("veracrypt", "veracrypt-console"):
