@@ -6,10 +6,10 @@
 %global         __os_install_post %{nil}
 # Bundled libraries are private: do not provide them, do not require them
 %global         __provides_exclude_from ^/usr/share/hiddify/.*$
-%global         __requires_exclude ^(hiddify-core|libapp|libdynamic_color_plugin|libflutter_linux_gtk|libgtk_plugin|libscreen_retriever_linux_plugin|libsentry|libsqlite3_flutter_libs_plugin|libtray_manager_plugin|liburl_launcher_linux_plugin|libwindow_manager_plugin)\.so|^libcurl\\.so\\.4\\(CURL_OPENSSL_4\\)
+%global         __requires_exclude ^(hiddify-core|libapp|libapp_links_linux_plugin|libdynamic_color_plugin|libflutter_linux_gtk|libgtk_plugin|libscreen_retriever_linux_plugin|libsentry|libsqlite3_flutter_libs_plugin|libtray_manager_plugin|liburl_launcher_linux_plugin|libwindow_manager_plugin)\.so|^libcurl\\.so\\.4\\(CURL_OPENSSL_4\\)
 
 Name:           hiddify
-Version:        6.4.0
+Version:        6.5.0
 Release:        1%{?dist}
 Summary:        Proxy client based on sing-box
 License:        LicenseRef-Hiddify-Extended-GPL-3.0
@@ -36,7 +36,7 @@ Hiddify is a proxy client for several protocols.
 Repackaged from the upstream RPM.
 
 %prep
-echo '531cd618f111124afe442fc06458903ae92c4cf88c6c7b898abbb889d714e97f  %{SOURCE0}' | sha256sum -c -
+echo 'f2bbd6139c109ec8bee12c1c03509c81a96a8f8e6f8d78abd1d0f6b90df5dc7f  %{SOURCE0}' | sha256sum -c -
 echo '3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986  %{SOURCE1}' | sha256sum -c -
 rm -rf root payload.tar
 mkdir root
@@ -84,6 +84,9 @@ fi
 %{_datadir}/pixmaps/hiddify.png
 
 %changelog
+* Sat Jan 02 2027 Malte Kiefer - 6.5.0-1
+- Update to 6.5.0
+
 * Fri Jan 01 2027 Malte Kiefer - 6.4.0-1
 - Update to 6.4.0
 
