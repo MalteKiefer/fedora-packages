@@ -21,9 +21,13 @@ BuildRequires:  make
 BuildRequires:  python3
 BuildRequires:  python3-gobject
 BuildRequires:  restic
+# systemd-analyze for the unit tests
+BuildRequires:  systemd
 
 Requires:       gobject-introspection
 Requires:       gtk4
+# GTK loads GLES at runtime
+Requires:       libglvnd-gles
 Requires:       libadwaita >= 1.5
 Requires:       libsecret
 Requires:       python3 >= 3.11
@@ -39,6 +43,10 @@ on a schedule, and restores them.
 %prep
 echo 'dffdfd554e03a3b98247003aa5748acaab6f0550efa74eb89c6ba52ece899603  %{SOURCE0}' | sha256sum -c -
 %autosetup
+%if 0%{?fedora} == 43
+# The GLib of Fedora 43 has no GLibUnix.signal_add
+sed -i 's/GLibUnix\.signal_add(/GLib.unix_signal_add(/' coffer/app.py
+%endif
 
 %build
 %make_build mo
