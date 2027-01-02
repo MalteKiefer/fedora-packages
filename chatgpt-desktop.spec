@@ -8,8 +8,8 @@
 %global         __requires_exclude_from ^/usr/lib/chatgpt/.*$
 
 Name:           chatgpt-desktop
-Version:        26.1218.102019
-Release:        2%{?dist}
+Version:        26.1218.151242
+Release:        1%{?dist}
 Summary:        ChatGPT desktop app
 License:        LicenseRef-OpenAI-Proprietary
 URL:            https://chatgpt.com/download
@@ -67,7 +67,7 @@ upstream Debian package. The AppArmor profile of the .deb is not installed,
 Fedora uses SELinux.
 
 %prep
-echo '1b51bd484ca2c148fd7bee1f10254dce95750dc8c8853d6e8aa9c10072b6e90b  %{SOURCE0}' | sha256sum -c -
+echo '351400df263cf2c7ee3590b8ab3f9cf0dbbd81bcdcf665069441114439b5dcd9  %{SOURCE0}' | sha256sum -c -
 ar x %{SOURCE0}
 tar -xf data.tar.xz
 
@@ -97,6 +97,9 @@ gtk-update-icon-cache -f -t %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/doc/chatgpt
 
 %changelog
+* Sat Jan 02 2027 Malte Kiefer - 26.1218.151242-1
+- Update to 26.1218.151242
+
 * Thu Dec 31 2026 Malte Kiefer - 26.1218.102019-2
 - Conflict with the vendor package
 
