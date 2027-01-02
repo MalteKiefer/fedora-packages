@@ -6,7 +6,7 @@
 %global         __os_install_post %{nil}
 # Bundled libraries are private: do not provide them, do not require them
 %global         __provides_exclude_from ^/usr/share/hiddify/.*$
-%global         __requires_exclude ^(hiddify-core|libapp|libdynamic_color_plugin|libflutter_linux_gtk|libgtk_plugin|libscreen_retriever_linux_plugin|libsentry|libsqlite3_flutter_libs_plugin|libtray_manager_plugin|liburl_launcher_linux_plugin|libwindow_manager_plugin)\.so|^libcurl\\.so\\.4\\(CURL_OPENSSL_4\\)
+%global         __requires_exclude ^(hiddify-core|libapp|libapp_links_linux_plugin|libdynamic_color_plugin|libflutter_linux_gtk|libgtk_plugin|libscreen_retriever_linux_plugin|libsentry|libsqlite3_flutter_libs_plugin|libtray_manager_plugin|liburl_launcher_linux_plugin|libwindow_manager_plugin)\.so|^libcurl\\.so\\.4\\(CURL_OPENSSL_4\\)
 
 Name:           hiddify
 Version:        6.5.0
