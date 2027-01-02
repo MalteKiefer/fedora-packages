@@ -9,8 +9,8 @@
 %global         __requires_exclude_from ^/opt/electerm.*$
 
 Name:           electerm
-Version:        7.0.6
-Release:        2%{?dist}
+Version:        8.0.6
+Release:        1%{?dist}
 Summary:        Terminal with SSH, SFTP and serial client
 License:        MIT
 URL:            https://electerm.html5beta.com
@@ -58,7 +58,7 @@ electerm is a terminal, SSH, SFTP, telnet, RDP and VNC client.
 Repackaged from the upstream RPM.
 
 %prep
-echo 'e9e888af07617a69235b4336652850b5901c1aa20f47cff81e36a8d7caf6b058  %{SOURCE0}' | sha256sum -c -
+echo '7361836fd2a79dd07f31497491303daabcd7ccaf93416522501ac24f034ebd86  %{SOURCE0}' | sha256sum -c -
 echo 'a9b7ccf11bec7796b217a7575d3324c16613a46bfc899e72ec2c11da28d0991e  %{SOURCE1}' | sha256sum -c -
 rm -rf root payload.tar
 mkdir root
@@ -105,6 +105,9 @@ update-mime-database %{_datadir}/mime &>/dev/null || :
 %{_datadir}/mime/packages/electerm.xml
 
 %changelog
+* Sat Jan 02 2027 Malte Kiefer - 8.0.6-1
+- Update to 8.0.6
+
 * Wed Dec 30 2026 Malte Kiefer - 7.0.6-2
 - Disable the built-in updater, updates come from this repository
 - Keep the command when switching from the vendor package
