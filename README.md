@@ -75,6 +75,7 @@ Most packages repackage the official upstream release with a pinned checksum.
 | Package | Description | License |
 |---|---|---|
 | [`clash-verge`](https://www.clashverge.dev) | Proxy client based on Mihomo | GPL-3.0-only |
+| [`coffer`](https://github.com/MalteKiefer/coffer) | Scheduled, encrypted backups with restic | MIT |
 | [`ente-auth`](https://ente.io/auth) | End-to-end encrypted 2FA authenticator (`enteauth`) | AGPL-3.0-only |
 | [`flclash`](https://github.com/concord-net/FlClash) | Proxy client based on the Concord core (`FlClash`) | GPL-3.0-only |
 | [`hiddify`](https://hiddify.com) | Proxy client based on sing-box | Hiddify Extended GPL 3.0 |
